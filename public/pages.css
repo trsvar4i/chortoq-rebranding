@@ -1,7 +1,7 @@
 @font-face { font-family: Inter; src: url('/assets/Inter-Regular.woff2'); font-display:swap; }
 @font-face { font-family: Inter; src: url('/assets/Inter-Medium.woff2'); font-weight:500 700; font-display:swap; }
-@font-face { font-family: Unbounded; src: url('/assets/Unbounded.ttf'); font-weight:300; font-display:swap; }
-@font-face { font-family: Tenor; src: url('/assets/TenorSans.ttf'); font-display:swap; }
+@font-face { font-family: Unbounded; src: url('/assets/Unbounded.woff2'); font-weight:300; font-display:swap; }
+@font-face { font-family: Tenor; src: url('/assets/TenorSans.woff2'); font-display:swap; }
 :root { font-family: Tenor, Arial, sans-serif; font-synthesis: none; }
 .product-grid { font-family: Inter,Arial,sans-serif; }
 .hero h1, .section-intro :is(h1,h2), .sub-intro h2, .route h2, .source-copy :is(h2,h3), .mineral-stage h2, .inner :is(h1,h2) {
@@ -84,7 +84,7 @@ select,input,textarea {font:inherit;min-width:0;width:100%;max-width:100%;border
 [aria-invalid] {border-color:#8e2234}
 .all {padding-bottom:50px}
 .catalog-surface:has(.all) .products {padding-bottom:28px}
-@media(max-width:1080px) {
+@media(max-width:930px) {
   .desktop-nav,.languages {display:none}
   .mobile-menu {display:block}
   .mobile-menu summary {display:grid;place-content:center;width:42px;height:42px;gap:5px;border:1px solid var(--brand);border-radius:50%;cursor:pointer;list-style:none}
@@ -129,3 +129,19 @@ select,input,textarea {font:inherit;min-width:0;width:100%;max-width:100%;border
   .section-intro h2,.listing h1 {font-size:20px}
 }
 @media(prefers-reduced-motion:reduce),(max-height:600px) {.pack {position:relative;top:0}}
+
+@media (min-width:931px) and (max-width:1120px) {
+ .desktop-nav {display:flex;gap:13px;font-size:14px}
+ .header-inner {padding-inline:22px;gap:10px}
+ .header-inner .brand {font-size:18px}
+ .header-actions {gap:5px}
+ .head-buy {padding-inline:12px}
+}
+.visually-hidden {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.inquiry [hidden],.stats[hidden] {display:none}
+.stats {display:flex;gap:12px;align-items:center;font-size:14px;cursor:pointer}
+.stats input {width:18px;min-height:18px;accent-color:var(--ink)}
+.error-summary {border-left:3px solid #922b35;padding:16px;color:#822334;background:#fff6f7}
+.error-summary a {text-decoration:underline;display:inline-block;padding:5px 0}
+.inquiry input,.inquiry textarea,.inquiry select {scroll-margin-top:40px}
+@media(max-width:760px){.foot a,.inner a.text-link,.route a,.source-copy a {min-height:44px;align-content:center}}

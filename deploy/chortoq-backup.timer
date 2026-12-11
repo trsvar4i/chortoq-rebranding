@@ -1,0 +1,6 @@
+[Timer]
+Unit=chortoq-ops@backup.service
+OnCalendar=daily
+Persistent=yes
+[Install]
+WantedBy=timers.target

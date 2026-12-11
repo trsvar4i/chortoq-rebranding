@@ -1,0 +1,19 @@
+[Unit]
+Description=CHORTOQ WSGI
+After=network.target
+[Service]
+User=chortoq
+Group=chortoq
+WorkingDirectory=/srv/chortoq/current
+EnvironmentFile=/etc/chortoq.env
+UMask=0077
+StateDirectory=chortoq
+ExecStartPre=/srv/chortoq/venv/bin/python -B -c "import server; server.setup()"
+ExecStart=/srv/chortoq/venv/bin/gunicorn --bind 127.0.0.1:8888 --workers 3 --threads 4 --timeout 30 server:application
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

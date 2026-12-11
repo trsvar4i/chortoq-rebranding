@@ -230,3 +230,15 @@ Chortoq Сок|Chortoq Juice|Chortoq Sharbati|Chortoq Шырыны
 Сертификаты|Certificates|Sertifikatlar|Сертификаттар
 Найдите импортёра в своей стране или обсудите с нами выход на новый рынок.|Find your local importer or talk to us about entering a new market.|Mamlakatingizdagi importyorni toping yoki yangi bozorga kirishni biz bilan muhokama qiling.|Еліңіздегі импорттаушыны табыңыз немесе жаңа нарыққа шығуды бізбен талқылаңыз.
 Найти импортёра|Find an importer|Importyorni topish|Импорттаушыны табу
+Подтвердите согласие|Please confirm consent|Rozilikni tasdiqlang|Келісімді растаңыз
+Слишком длинное значение|Value too long|Qiymat juda uzun|Мән тым ұзын
+Проверьте данные и повторите отправку|Check your details and submit again|Ma’lumotlarni tekshirib, qayta yuboring|Деректерді тексеріп, қайта жіберіңіз
+Исправьте ошибки в форме|Please correct the form|Shakldagi xatolarni tuzating|Өтінімдегі қателерді түзетіңіз
+Согласен на обработку данных для ответа на заявку|I agree to data processing for this enquiry|Murojaatimga javob olish uchun ma’lumotlarim qayta ishlanishiga roziman|Өтінімге жауап беру үшін деректерімді өңдеуге келісемін
+Отправить заявку|Submit enquiry|Ariza yuborish|Өтінімді жіберу
+Заявка в очереди на передачу в отдел продаж. Сохраните номер для уточнения статуса.|Your enquiry is queued for sales. Keep this number for follow-up.|Arizangiz savdo bo‘limiga yuborish uchun navbatda. Raqamni saqlang.|Өтінім сату бөліміне жіберу кезегінде. Нөмірді сақтаңыз.
+Срок хранения в днях|Retention in days|Saqlash muddati kunlarda|Сақтау мерзімі күнмен
+Анонимная статистика действий|Anonymous interaction statistics|Harakatlarning anonim statistikasi|Әрекеттердің анонимді статистикасы
+Фасовку и загрузку уточняйте в отделе продаж.|Confirm packing and loading with sales.|Qadoqlash va yuklashni savdo bo‘limidan aniqlang.|Қаптама мен тиеуді сату бөлімінен нақтылаңыз.
+Chortoq Classic · основные ионы|Chortoq Classic · main ions|Chortoq Classic · asosiy ionlar|Chortoq Classic · негізгі иондар
+Вода и напитки из Чартака. Выберите линейку, найдите продавца или обсудите поставку.|Water and drinks from Chartak. Explore the range, find a retailer or discuss supply.|Chortoq suvi va ichimliklari. Mahsulot tanlang, sotuvchi toping yoki yetkazib berishni muhokama qiling.|Шартақ суы мен сусындары. Өнімді таңдаңыз, сатушыны табыңыз немесе жеткізуді талқылаңыз.

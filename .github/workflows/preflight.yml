@@ -1,0 +1,36 @@
+name: CHORTOQ preflight
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install ruff
+          ruff check --select E9,F63,F7,F82 .
+          python -B check.py
+          python -B test_release.py
+          for script in public/*.js public/assets/*.js; do node --check "$script"; done
+  smoke:
+    needs: checks
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps ${{ matrix.browser }}
+          DATA_DIR="$RUNNER_TEMP/qa" python -B server.py 8787 &
+          trap 'kill $!' EXIT
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8787/healthz
+          python tests/smoke.py ${{ matrix.browser }}

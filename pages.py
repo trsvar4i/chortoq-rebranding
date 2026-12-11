@@ -1,3 +1,5 @@
+import settings as cfg
+from metadata_site import metadata,versioned
 from partners import presentation
 from html import escape as esc
 from urllib.parse import urlencode, quote
@@ -29,7 +31,15 @@ def email(address):
     return link('mailto:'+address,address)
 
 def select(name,title,items,current='',auto=False):
-    options=''.join(f'<option value="{esc(k)}" {"selected" if k==current else ""}>{esc(v)}</option>' for k,v in items.items())
+    options=''
+    group=False
+    for k,v in items.items():
+        if name=='sku' and k in LINES:
+            if group:options+='</optgroup>'
+            group=True
+            options+=f'<optgroup label="{esc(v)}">'
+        options+=f'<option value="{esc(k)}" {"selected" if k==current else ""}>{esc(v)}</option>'
+    if group:options+='</optgroup>'
     return f'<label>{title}<select name="{name}" {"data-submit" if auto else ""}>{options}</select></label>'
 
 def product_options(t,help_label):
@@ -49,6 +59,7 @@ def render(lang,path,q,fields=None,errors=None,receipt=None):
         return WORDS[value][LANGS.index(lang)] if value in WORDS else value
     def localize(markup):
         return re.sub(r'>([^<>]+)<',lambda m:'>'+m[1].replace(m[1].strip(),t(m[1].strip()))+'<' if m[1].strip() else m[0],markup)
+    t.lang=lang
     pref=PREFIX[lang]
     title=t(PAGES.get(path,'Страница не найдена'))
     sku=q.get('sku','')
@@ -67,7 +78,7 @@ def render(lang,path,q,fields=None,errors=None,receipt=None):
     footer=f'''<footer class="footer"><div class="shell foot">{logo}<nav>{navlinks(menu,t)}</nav>
     <nav>{navlinks(more,t)}</nav><div>{link('/where-to-buy/',t('Где купить'))}
     {phone('+998 99 887 05 55')}{email('info@chortoq.com')}{link('/feedback/#supply',t('Стать поставщиком CHORTOQ'))}
-    <div class="switch-lang">{langs}</div></div></div></footer>'''
+    <div class="switch-lang">{langs}</div><label class="stats" hidden><input type="checkbox" id="statistics">{t('Анонимная статистика действий')}</label></div></div></footer>'''
     # Localize navigation targets once, keeping alternate-language links absolute.
     def scoped(markup):
         return re.sub(r'href="(/(?!assets/)[^"]*)"(?!(?: lang=))',lambda m:'href="'+pref+m[1]+'"',markup)
@@ -92,7 +103,7 @@ def render(lang,path,q,fields=None,errors=None,receipt=None):
     elif path=='/products/':
         body='<div class="catalog-surface listing">'+cards.replace('<h2 id="products-title">','<h1 id="products-title">').replace('</h2>','</h1>',1)+'</div>'
         jump='<nav class="jump">'+link('#water',t('Вода')+' ↓','jump-link')+link('#drinks',t('Кофе и соки')+' ↓','jump-link')+'</nav>'
-        body=body.replace('<div class="product-grid">',jump+'<div id="water" class="product-grid">').replace('<div class="sub-intro">','<div class="sub-intro" id="drinks">')
+        body=body.replace('<div class="product-grid">',jump+'<h2 class="visually-hidden">'+t('Вода')+'</h2><div id="water" class="product-grid">').replace('<div class="sub-intro">','<div class="sub-intro" id="drinks">')
         body+='<div class="shell actions">' +link('/where-to-buy/',t('Где купить'),'cta')+link('/partners/',t('Партнёрам'),'cta alt')+'</div>'
     else:
         trail=link('/',t('Главная'),'crumb')
@@ -101,20 +112,22 @@ def render(lang,path,q,fields=None,errors=None,receipt=None):
         inner=content(path,q,t,title,fields or {},errors or {},receipt)
         body=f'<div class="shell inner" data-page="{esc(section)}"><nav class="trail">{trail} / {esc(title)}</nav>{inner}</div>'
     locale='kk' if lang=='kz' else lang
-    alternatives=''.join(f'<link rel="alternate" hreflang="{l if l!="kz" else "kk"}" href="{PREFIX[l]}{esc(path)}">' for l in LANGS)
+    alternatives=metadata(path,lang,title,t,body,PRODUCTS,PREFIX,PAGES)
     inside='<link rel="stylesheet" href="/assets/interior.css">' if path!='/' else ''
     if path=='/partners/':
         inside+='<link rel="stylesheet" href="/assets/partners.css"><script defer src="/assets/partners.js"></script>'
-    return f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
+    markup=f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b48">
-    <title>{esc(title)} · CHORTOQ</title><link rel="canonical" href="{pref}{esc(path)}">{alternatives}
+    <title>{esc(title)} · CHORTOQ</title><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/Unbounded.woff2">{alternatives}
     <link rel="icon" href="/assets/logo-symbol.svg"><link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/film.css"><link rel="stylesheet" href="/pages.css">{inside}
     <script defer src="/site.js"></script>{'<script defer src="/film.js"></script>' if path=='/' else ''}</head>
     <body>{scoped(header)}<main id="content">{scoped(body)}</main>{scoped(footer)}</body></html>'''
+    return versioned(markup)
 
 def product(key,q,t):
     path,img,name,desc=LINES[key]
+    img=img.replace('.png','.webp')
     choices={s:' · '.join(filter(None,[format_name(p,t),t(f)])) for s,(k,p,f) in VARIANTS.items() if k==key}
     sku=q.get('sku',next(iter(choices)))
     valid=sku in choices
@@ -145,7 +158,9 @@ def product(key,q,t):
             body+='<p>'+t('Минерализация')+' 2,6–3,0 '+t('г/л')+' · pH 7,8</p>'
         body+='<p>'+t('Полный состав, срок годности и условия хранения указаны на этикетке.')+'</p>'
         body+=link('/quality/',t('Документы'),'text-link',sku=sku)+link('https://chortoq.com'+path,t('Данные производителя')+' ↗')+'</section>'
-        counts=FORMATS[key][pack]
+        counts=FORMATS[key][pack][:2]
+        if key=='premium' and pack=='glass-750':
+            counts=counts[:1]
         body+='<section class="info"><h2>'+t('Логистика')+'</h2>'
         if counts:
             body+='<dl class="spec">'
@@ -153,7 +168,7 @@ def product(key,q,t):
                 unit='упак.' if key=='coffee' and i in (1,2) else 'шт.'
                 body+=f'<div><dt>{t(caption)}</dt><dd>{count:,} {t(unit)}</dd></div>'.replace(',',' ')
             body+='</dl>'
-        body+=link('/request/',t('Уточнить спецификацию'),'text-link',goal='wholesale',sku=sku)+'</section>'
+        body+='<p>'+t('Фасовку и загрузку уточняйте в отделе продаж.')+'</p>'+link('/request/',t('Уточнить спецификацию'),'text-link',goal='wholesale',sku=sku)+'</section>'
     return body+'</div></div><div class="related">'+link('/products/',t('Вся продукция'))+''.join(link(v[0],t(v[2])) for k,v in LINES.items() if k!=key)+'</div>'
 
 def filters(path,q,t):
@@ -172,11 +187,12 @@ def filters(path,q,t):
         rows=sellers(city,sku)
         if not rows:
             body+='<p class="notice">'+esc(t(city))+' · '+label(sku,t)+' — '+t('для этого выбора пока нет проверенных продавцов.')+'</p>'
-        for other,item,url in rows:
+        for other,item,row in rows:
+            checked='.'.join(row['checked'].split('-')[::-1])
             caption=t('Другой вариант линейки') if other and sku in VARIANTS else t('Онлайн')
-            body+=f'''<section class="info"><h2>Saxiy Go · {caption}</h2><p>{label(item,t)} · {t(city)}</p>
-            <p>{t("Ссылка проверена")} 11.12.2026</p>
-            <a class="text-link" href="{url}" data-store="saxiy" data-sku="{item}">{t("Уточнить наличие у продавца")} ↗</a></section>'''
+            body+=f'''<section class="info"><h2>{esc(row['seller'])} · {caption}</h2><p>{label(item,t)} · {t(city)}</p>
+            <p>{t("Ссылка проверена")} {checked}</p>
+            <a class="text-link" href="{esc(row['url'])}" data-store="{esc(row['id'])}" data-sku="{item}">{t("Уточнить наличие у продавца")} ↗</a></section>'''
         return body+phone(OFFICES.get(city,'+998 99 887 05 55'))+link('/vendors/',t('Отдел продаж'))
     results=[doc for doc,expired in documents(sku,market or 'LV') if expired==archive]
     for line,pack,num,issued,end,file in results:
@@ -191,7 +207,7 @@ def filters(path,q,t):
 
 def inquiry(q,t,fields,errors,receipt):
     if receipt:
-        return f'<div class="notice" role="status"><h2>{t("Заявка сохранена")} № {receipt}</h2><p>{t("Локальный стенд. Заявка записана в реестр без отправки в компанию.")}</p></div>'+link('/vendors/',t('Отдел продаж'))
+        return f'<div class="notice" role="status"><h2>{t("Заявка сохранена")} № {receipt}</h2><p>{t("Заявка в очереди на передачу в отдел продаж. Сохраните номер для уточнения статуса." if cfg.LIVE else "Локальный стенд. Заявка записана в реестр без отправки в компанию.")}</p></div>'+link('/vendors/',t('Отдел продаж'))
     values={'goal':q.get('goal','sample'),'sku':q.get('sku',''),'country':t(MARKETS.get(q.get('market',''),'Узбекистан' if q.get('goal')!='export' else '')),'token':uuid4().hex}
     if q.get('unit')=='boxes' and re.fullmatch('[1-9][0-9]{0,5}',q.get('amount','')):
         values.update(amount=q['amount'],unit='boxes')
@@ -201,17 +217,31 @@ def inquiry(q,t,fields,errors,receipt):
     def field(name,caption,kind='text',required=False):
         return f'<label>{t(caption)}{" *" if required else ""}<input name="{name}" type="{kind}" value="{esc(values.get(name,""))}" maxlength="180" {"required" if required else ""}></label>'
     def error(name):
-        return '<span class="error" role="alert">'+t(errors[name])+'</span>' if name in errors else ''
+        return f'<span class="error" id="err-{name}">'+t(errors[name])+'</span>' if name in errors else ''
     def row(name,control):
+        attrs=f'id="field-{name}" '
         if name in errors:
-            control=re.sub('<(input|select) ',r'<\1 aria-invalid="true" ',control,count=1)
+            attrs+=f'aria-invalid="true" aria-describedby="err-{name}" '
+        control=re.sub(r'<(input|select|textarea) ',r'<\1 '+attrs,control,count=1)
         return '<div>'+control+error(name)+'</div>'
-    body=f'''<form class="inquiry" method="post" action="request" novalidate>
+    labels=dict(city='Город или регион',email='Электронная почта',phone='Телефон',country='Страна',company='Организация',name='Имя',amount='Объём заказа',sku='Продукт',goal='Цель',note='Комментарий',consent='Обработка данных')
+    summary=''
+    if errors:
+        entries=''.join(f'<li><a href="#field-{k}">{t(labels[k])} — {t(v)}</a></li>' if k in labels else '<li>'+t(v)+'</li>' for k,v in errors.items())
+        summary=f'<div class="wide error-summary" tabindex="-1" role="alert" autofocus><strong>{t("Исправьте ошибки в форме")}</strong><ul>{entries}</ul></div>'
+    issued,signature=cfg.stamp(values['token'])
+    if 'signature' in fields:
+        issued,signature=fields['issued'],fields['signature']
+    note=row('note',f'<label>{t("Комментарий")}<textarea name="note" rows="3" maxlength="1500">{esc(values.get("note",""))}</textarea></label>')
+    consent=row('consent',f'<label class="check"><input type="checkbox" name="consent" value="yes" required {"checked" if values.get("consent")=="yes" else ""}>{t("Согласен на обработку данных для ответа на заявку")} *</label>')
+    body=f'''<form class="inquiry" method="post" action="./" novalidate>
+      {summary}<input type="hidden" name="issued" value="{issued}"><input type="hidden" name="signature" value="{signature}">
+      <label hidden aria-hidden="true">Website<input name="website" autocomplete="off" tabindex="-1"></label>
       <h2 class="wide">{t("Условия поставки")}</h2><input type="hidden" name="token" value="{esc(values['token'])}">
       {row('goal',select('goal',t('Цель'),{k:t(v) for k,v in GOALS.items()},values['goal']))}
       {row('sku',select('sku',t('Продукт'),product_options(t,t('Нужна помощь с выбором')),values['sku']))}
       {row('country',field('country','Страна',required=True))}
-      {row('city',field('city','Город или регион'))}
+      {row('city',field('city','Город или регион',required=values['goal']!='export'))}
       <h2 class="wide">{t("Контактные данные")}</h2>
       {row('company',field('company','Организация',required=True))}
       {row('name',field('name','Имя',required=True))}
@@ -222,11 +252,12 @@ def inquiry(q,t,fields,errors,receipt):
       {row('amount',field('amount','Объём заказа','number'))}
       {row('unit',select('unit',t('Единица'),{'':t('Выбрать'),'pieces':t('шт.'),'boxes':t('упак.'),'pallets':t('Палета')},values.get('unit','')))}
       <label class="wide check"><input type="checkbox" name="unknown" {"checked" if values.get("unknown") else ""}>{t("Объём нужно уточнить")}</label>
-      <label class="wide">{t('Комментарий')}<textarea name="note" rows="3" maxlength="1500">{esc(values.get("note",""))}</textarea></label>
-      <p class="wide">{t("На этом стенде заявки сохраняются локально. Для обращения в компанию используйте контакты.")} {link('/privacy/',t('Обработка данных'))}</p>
-      <div class="wide">{error('save')}<button class="cta">{t("Сохранить заявку")}</button> {link('/feedback/',t('Контакты'))}</div>
+      <div class="wide">{note}</div>
+      <p class="wide">{'' if cfg.LIVE else t("На этом стенде заявки сохраняются локально. Для обращения в компанию используйте контакты.")} {link('/privacy/',t('Обработка данных'))}</p>
+      <div class="wide">{consent}</div>
+      <div class="wide"><button class="cta">{t("Отправить заявку" if cfg.LIVE else "Сохранить заявку")}</button> {link('/feedback/',t('Контакты'))}</div>
     </form>'''
-    return body.replace('action="request"', 'action="./"').replace('aria-invalid="true"','aria-invalid="true" autofocus',1)
+    return body
 
 def content(path,q,t,title,fields,errors,receipt):
     sku=q.get('sku','')
@@ -266,6 +297,9 @@ def content(path,q,t,title,fields,errors,receipt):
             body+=f'<section class="info" id="{anchor}"><h2>{t(name)}</h2><p>{t(note)}</p>'+email(address+'@chortoq.com')+'</section>'
         return body
     if path=='/privacy/':
+        heading+=f'<p>{t("Срок хранения в днях")} · {cfg.RETENTION}</p>'
+        if cfg.LIVE:
+            return heading+'<section class="info">'+''.join('<p>'+esc(part)+'</p>' for part in cfg.POLICIES[t.lang].splitlines())+'</section>'
         return heading+'<section class="info"><p>'+t('Организация, имя, контакты и сведения о заказе хранятся в локальной базе для обработки запроса. Доступ есть у оператора стенда. Для удаления записи сообщите ему номер заявки.')+'</p><p>'+t('События выбора товара и переходов к продавцам учитываются отдельно, без контактных данных. При переходе на сайт продавца действуют его правила.')+'</p></section>'+link('/feedback/',t('Контакты'))
     editorial={
       '/about/':('chortoq-premium-opening.jpg','Из Чартака','История CHORTOQ начинается с источника в Наманганской области.','В Чартаке разливают минеральную и артезианскую воду в стекло и ПЭТ.',['/sources/','/production/','/heritage-history/','/quality/','/feedback/']),
@@ -280,6 +314,7 @@ def content(path,q,t,title,fields,errors,receipt):
         if path=='/sources/':
             for key,copy in [('classic',first),('suv',second)]:
                 dest,pic,name,_=LINES[key]
+                pic=pic.replace('.png','.webp')
                 body+=f'<section class="spring"><img src="{pic}" alt=""><div><h2>{name}</h2><p>{t(copy)}</p>'+link(dest,t('Выберите вариант')+' ↗')+'</div></section>'
             links=links[2:]
         else:

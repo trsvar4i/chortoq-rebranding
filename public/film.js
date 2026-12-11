@@ -37,18 +37,26 @@
     reveal();
   });
   video.addEventListener('ended', reveal);
-  video.addEventListener('timeupdate', () => {
-    if (video.duration - video.currentTime <= 1.65) reveal();
-  });
-
-  if (reducedMotion.matches || hero.dataset.line !== 'premium') return;
-  hero.setAttribute('data-intro', '');
+  const network = navigator.connection;
+  if (reducedMotion.matches || video.dataset.save || network?.saveData ||
+      ['slow-2g','2g','3g'].includes(network?.effectiveType) || hero.dataset.line !== 'premium') return;
+  const mobile = matchMedia('(max-width:760px)').matches;
+  let repeat = false;
+  try { repeat = sessionStorage.getItem('chortoq-intro') === '1'; } catch {}
+  if (repeat) return;
   video.muted = true;
-  // A stalled download must never keep the navigation hidden.
-  deadline = setTimeout(finishIntro, 3500);
+  if (!mobile) {
+    hero.setAttribute('data-intro', '');
+    deadline = setTimeout(reveal, 550);
+  }
   video.addEventListener('playing', () => {
-    clearTimeout(deadline);
-    deadline = setTimeout(reveal, 11500);
-  }, { once: true });
+    try { sessionStorage.setItem('chortoq-intro','1'); } catch {}
+  }, {once:true});
   video.play().catch(reveal);
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) finishIntro();
+    });
+    observer.observe(hero);
+  }
 })();

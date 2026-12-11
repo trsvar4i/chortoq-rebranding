@@ -7,12 +7,12 @@
 .inner :is(a,button,input,select,textarea):focus-visible,.jump a:focus-visible {outline:3px solid #3976ad;outline-offset:4px}
 .inner .cta,main>.actions .cta,.inner .variant {border-radius:30px;transition:color .18s,background .18s,border-color .18s;text-decoration:none}
 .inner .cta,main>.actions .cta {padding:15px 26px;gap:20px;font-size:16px;line-height:1.3}
-.inner a.cta::after,main>.actions a.cta::after {content:"↗";font:20px/1 Arial}
+.inner a.cta::after,main>.actions a.cta::after {content:"→";font:20px/1 Arial}
 .inner .text-link,.inner .related a {font-weight:400;line-height:1.45;border-bottom:1px solid var(--line);padding:6px 0;max-width:100%;margin:0 22px 8px 0}
 .inner .text-link:hover,.inner .related a:hover {color:var(--brand);border-color:currentColor;text-decoration:none}
 .inner .related {margin-top:var(--space);gap:8px 15px;padding:30px 0 0}
 .inner .related a {font-size:17px}
-.inner .related a::after {content:" ↗";font-family:Arial}
+.inner .related a::after {content:" →";font-family:Arial}
 .inner .notice {padding:22px 0;border:0;max-width:60ch;margin:10px 0;line-height:1.55}
 .inner .notice[role=status] {margin-top:32px}
 .inner .notice[role=status] button {margin:14px 0}
@@ -74,7 +74,7 @@
 .inner .spring p {margin:18px 0;max-width:34ch}
 .channels .channel {display:flex;gap:20px;justify-content:space-between;align-items:center;font-size:clamp(19px,1.9vw,30px);padding:21px 0;transition:color .25s}
 .channels .channel:first-child {border-top:1px solid var(--rule)}
-.channel::after {content:"↗";font:24px/1 Arial;transition:transform .2s}
+.channel::after {content:"→";font:24px/1 Arial;transition:transform .2s}
 .channel:hover::after {transform:translate(3px,-3px)}
 /* Directory */
 .offices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5%;margin:28px 0 40px}

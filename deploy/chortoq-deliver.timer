@@ -1,0 +1,7 @@
+[Timer]
+Unit=chortoq-ops@deliver.service
+OnBootSec=15s
+OnUnitActiveSec=60s
+AccuracySec=1s
+[Install]
+WantedBy=timers.target

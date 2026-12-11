@@ -3,7 +3,7 @@
 .partner p {font-size:clamp(17px,1.55vw,25px);line-height:1.48;max-width:35ch;margin:24px 0 32px;text-wrap:pretty}
 .partner .deals {display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px}
 .deal {display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:50px;border:0;border-radius:50px;padding:13px 24px;font:400 16px/1.32 Tenor,sans-serif;text-align:center;cursor:pointer;transition:background .28s,color .28s}
-.deal::after {content:'↗';font:20px Arial;transition:transform .25s}
+.deal::after {content:'→';font:20px Arial;transition:transform .25s}
 .deal[href^="#"]::after {content:'↓'}
 .deal.solid {color:white;background:var(--ink)}
 .deal.light {background:#eef6fa;color:var(--ink)}
@@ -103,4 +103,4 @@
 @media(prefers-reduced-motion:reduce){.partner *,.partner *::after {transition:none!important}}
 
 .partner [hidden] {display:none}
-@media(max-width:760px){.rolling .pitch a {scroll-margin-top:42svh}.rolling .pitch {min-height:66svh}}
+@media(max-width:760px){.rolling .pitch a {scroll-margin-top:42svh}.rolling .pitch {min-height:57svh}}

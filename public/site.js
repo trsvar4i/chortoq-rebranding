@@ -129,22 +129,31 @@ document.addEventListener('keydown', event => {
 const locale = document.documentElement.lang;
 const prefix = locale === 'ru' ? '' : '/' + (locale === 'kk' ? 'kz' : locale);
 let query = new URLSearchParams(location.search);
+const stats = document.querySelector('#statistics');
+stats.closest('label').hidden = false;
+try { stats.checked = localStorage.getItem('stats-v1') === 'yes'; } catch {}
+stats.addEventListener('change', () => {
+  try { localStorage.setItem('stats-v1',stats.checked ? 'yes' : 'no'); } catch {}
+});
 function record(kind, sku, seller = '') {
-  const data = new URLSearchParams({kind, sku, seller, city: query.get('city') || ''});
+  if (!stats.checked || navigator.globalPrivacyControl) return;
+  try { if (localStorage.getItem('stats-v1') !== 'yes') return; } catch { return; }
+  const data = new URLSearchParams({kind, sku, seller, city: query.get('city') || '', consent:'yes'});
   navigator.sendBeacon?.(prefix + '/events/', data);
 }
 document.addEventListener('click', event => {
   const store = event.target.closest('[data-store]');
   if (store) record('retailer', store.dataset.sku, store.dataset.store);
+  const variant = event.target.closest('a.variant');
+  if (variant) record('variant',new URL(variant.href).searchParams.get('sku'));
 });
-if (document.querySelector('.variant.chosen')) {
-  record('variant', new URL(document.querySelector('.variant.chosen').href).searchParams.get('sku'));
-}
-if (query.has('city') && query.has('sku')) record('search', query.get('sku'));
-const form = document.querySelector('.inquiry');
-if (form) {
-  form.addEventListener('input', () => record('request', form.elements.sku.value), {once: true});
-}
+document.addEventListener('change', event => {
+  if (!event.target.matches('.inquiry select[name=goal]')) return;
+  const field = event.target.form.elements.city;
+  field.required = event.target.value !== 'export';
+  const caption = field.closest('label').firstChild;
+  caption.textContent = caption.textContent.replace(/ *[*]$/, '') + (field.required ? ' *' : '');
+});
 
 // Retain the original form and its idempotency key if a response is lost.
 if (document.querySelector('.filters, .inquiry') && window.fetch && window.AbortController) {
@@ -154,7 +163,9 @@ if (document.querySelector('.filters, .inquiry') && window.fetch && window.Abort
     kk: ['Жүктелуде…', 'Жауап келмеді. Байланысты тексеріңіз.', 'Қайталау'],
     uz: ['Yuklanmoqda…', 'Javob kelmadi. Internetni tekshiring.', 'Qayta urinish']
   }[locale];
-  window.addEventListener('popstate', () => location.reload());
+  window.addEventListener('popstate', () => {
+    if (new URLSearchParams(location.search).toString() !== query.toString()) location.reload();
+  });
   document.addEventListener('submit', async event => {
     const current = event.target;
     if (!current.matches('.filters, .inquiry')) return;
@@ -179,14 +190,19 @@ if (document.querySelector('.filters, .inquiry') && window.fetch && window.Abort
       const response = await fetch(url, {
         method: current.method, body: post ? fields : undefined, signal: abort.signal
       });
+      if (response.status === 429) {
+        status.textContent = {ru:'Слишком много запросов. Повторите через минуту.', en:'Too many requests. Try again in one minute.', uz:'So‘rovlar ko‘p. Bir daqiqadan keyin qayta urining.', kk:'Сұрау тым көп. Бір минуттан кейін қайталаңыз.'}[locale];
+        return;
+      }
       if (!response.ok && ![409,422].includes(response.status)) throw Error();
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
       const next = doc.querySelector('main .inner');
       if (!next) throw Error();
+      if (post && next.querySelector('[role=status]')) record('request',fields.get('sku'));
       if (!post) {
-        history.pushState(null, '', url);
+        history.pushState({filters:true}, '', url);
         query = url.searchParams;
-        document.querySelectorAll('header a[lang]').forEach(link => link.search = url.search);
+        document.querySelectorAll('a[lang]').forEach(link => link.search = url.search);
         if (query.get('city') && query.get('sku')) record('search',query.get('sku'));
       }
       document.querySelector('main .inner').replaceWith(next);

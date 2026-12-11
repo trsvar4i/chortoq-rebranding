@@ -19,8 +19,9 @@ def presentation(t, link, sku):
     photos=chapters=''
     for i,(key,kicker,heading,copy,links) in enumerate(scenes):
         path,img,name,_=LINES[key]
-        photos+=f'<img src="{img}" alt="" class="edition e-{key}">'
-        chapters+=f'''<article id="for-{key}" class="pitch"><img class="inline-pack" alt="" src="{img}">
+        img=img.replace('.png','.webp')
+        photos+=f'<img src="{img}" alt="" loading="lazy" class="edition e-{key}">'
+        chapters+=f'''<article id="for-{key}" class="pitch"><img class="inline-pack" loading="lazy" alt="" src="{img}">
           <div><span class="signature">{kicker}</span><h2>{t(heading)}</h2><p>{t(copy)}</p>
           <div class="deals">{links}</div></div></article>'''
     options=''

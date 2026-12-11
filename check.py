@@ -16,7 +16,7 @@ class Links(HTMLParser):
         attrs=dict(attrs)
         if 'id' in attrs:
             self.ids.add(attrs['id'])
-        if tag in ('a','img','source','script','link'):
+        if tag in ('a','img','source','script','link') and ('src' in attrs or 'href' in attrs):
             self.paths.append(attrs.get('href',attrs.get('src','')))
 
 def check():
@@ -64,7 +64,7 @@ def check():
         server.DB=Path(folder)/'test.sqlite'
         server.setup()
         for goal in GOALS:
-            fields=dict(goal=goal,country='UZ',city='Tashkent',email='test@example.com',name='QA',company='Test',sku='premium-glass-500',token=uuid4().hex,amount='12',unit='pieces')
+            fields=dict(consent='yes',goal=goal,country='UZ',city='Tashkent',email='test@example.com',name='QA',company='Test',sku='premium-glass-500',token=uuid4().hex,amount='12',unit='pieces')
             assert not server.validate(fields)
             assert server.save(fields,'en')==server.save(fields,'en')
             assert server.validate(dict(fields,sku='bad',email='invalid'))

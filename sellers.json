@@ -1,0 +1,29 @@
+[
+  {
+    "sku": "classic-glass-500-sparkling",
+    "city": "Ташкент",
+    "seller": "Saxiy Go",
+    "id": "saxiy",
+    "url": "https://saxiygo.uz/product/chortoq-mineralnaya-voda-gazirovannaya-0-5l-steklo",
+    "checked": "2026-12-11",
+    "expires": "2027-01-10"
+  },
+  {
+    "sku": "suv-pet-1500-still",
+    "city": "Ташкент",
+    "seller": "Saxiy Go",
+    "id": "saxiy",
+    "url": "https://saxiygo.uz/product/chortoq-suv-voda-negazirovannaya-1-5l",
+    "checked": "2026-12-11",
+    "expires": "2027-01-10"
+  },
+  {
+    "sku": "suv-pet-1500-sparkling",
+    "city": "Ташкент",
+    "seller": "Saxiy Go",
+    "id": "saxiy",
+    "url": "https://saxiygo.uz/product/gazirovannaya-voda-chortoq-suv-1-5l",
+    "checked": "2026-12-11",
+    "expires": "2027-01-10"
+  }
+]

@@ -27,12 +27,12 @@
 .film[data-line="premium"]:not([data-film-failed]) .visual-bottom { left: 54%; right: var(--gutter); }
 .film[data-line="premium"] .hero-copy > *,
 .film[data-line="premium"] .visual-bottom {
-  transition: opacity 1.05s ease var(--delay, 0s), translate 1.25s cubic-bezier(.2,.72,.25,1) var(--delay, 0s);
+  transition: opacity .56s ease var(--delay, 0s), translate .65s cubic-bezier(.2,.72,.25,1) var(--delay, 0s);
 }
 .film h1 { --delay: .1s; }
 .film .hero-description { --delay: .23s; }
-.film .hero-actions { --delay: .34s; }
-.film .line-switch, .film .visual-bottom { --delay: .46s; }
+.film .hero-actions { --delay: .2s; }
+.film .line-switch, .film .visual-bottom { --delay: .28s; }
 .film[data-intro] :is(.film-shade, .hero-copy > *, .visual-bottom) {
   transition: none;
   opacity: 0;

@@ -1,0 +1,11 @@
+CHORTOQ_MODE=production
+SITE_URL=
+FORM_SECRET=
+DATA_DIR=/var/lib/chortoq
+BACKUP_DIR=/var/lib/chortoq/backups
+CRM_URL=
+CRM_TOKEN=
+CONSENT_VERSION=
+POLICY_DIR=/etc/chortoq/policy
+RETENTION_DAYS=
+BUSINESS_APPROVED=no

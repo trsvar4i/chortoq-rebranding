@@ -8,3 +8,9 @@ private/
 __pycache__/
 *.py[cod]
 .venv/
+.venv*/
+*.bak
+*.tmp
+coverage/
+playwright-report/
+test-results/

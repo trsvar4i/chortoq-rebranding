@@ -72,14 +72,13 @@ def documents(sku,market,today=None):
     return [(doc,doc[4] < today) for doc in DOCS
             if (not sku or line_of(sku)==doc[0]) and (not pack or doc[1] in (pack,'all')) and doc[3]<=today]
 
-SELLERS = [
-    ('classic-glass-500-sparkling','chortoq-mineralnaya-voda-gazirovannaya-0-5l-steklo'),
-    ('suv-pet-1500-still','chortoq-suv-voda-negazirovannaya-1-5l'),
-    ('suv-pet-1500-sparkling','gazirovannaya-voda-chortoq-suv-1-5l')
-]
+SELLERS=json.loads((ROOT/'sellers.json').read_text())
 def sellers(city,sku,today=None):
-    today = today or date.today().isoformat()
-    if city!='Ташкент' or not '2026-12-11' <= today <= '2027-01-10':
-        return []
-    return sorted([(item!=sku,item,'https://saxiygo.uz/product/'+slug)
-                   for item,slug in SELLERS if line_of(item)==line_of(sku)])
+    today=today or date.today().isoformat()
+    matches=[(row['sku']!=sku,row['sku'],row) for row in SELLERS
+             if city==row['city'] and row['checked']<=today and (not row.get('expires') or today<=row['expires'])
+             and line_of(row['sku'])==line_of(sku)]
+    return sorted(matches,key=lambda item:item[0])
+
+def canonical_sku(code):
+    return code+'-sparkling' if code.startswith('classic-') and code+'-sparkling' in VARIANTS else code
