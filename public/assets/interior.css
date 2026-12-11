@@ -58,12 +58,10 @@
 .inner .banner::after {background:linear-gradient(90deg,#091d36eb,#0c284990 38%,transparent 68%)}
 .inner .banner p {color:#f0f6ff;font-size:clamp(18px,1.78vw,26px);max-width:29ch;margin:24px 0 0;line-height:1.45}
 .inner .banner h1 {font-size:clamp(36px,4.7vw,73px)}
-[data-page=heritage-history] .cover img {object-position:center 19%}
 [data-page=research] .cover img {filter:grayscale(1);opacity:.63}
 [data-page=sources] .cover {min-height:clamp(280px,29vw,438px)}
 .chapter,.channels {display:grid;grid-template-columns:38fr 62fr;gap:6%;margin-top:var(--space);align-items:start}
 .inner .chapter h2 {color:var(--brand);font-size:clamp(28px,3.45vw,50px)}
-[data-page=heritage-history] .chapter h2 {font-size:clamp(55px,8vw,118px);line-height:1}
 .inner .chapter p,.spring p {font-size:clamp(19px,1.85vw,28px);margin:0 0 18px;line-height:1.48;text-wrap:pretty}
 .inner .chapter p:first-child {color:var(--ink)}
 .chapter .cta {margin-top:12px}
@@ -171,3 +169,44 @@ main>.actions {margin:0 auto;padding-block:40px;gap:14px}
  .inner .contact-direct {display:grid;grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){.inner *,.inner *::after {transition:none!important}}
+
+/* Chartak — a short introduction and four expandable milestones. */
+.chronicle {display:grid;grid-template-columns:minmax(0, .83fr) minmax(0,1fr);gap:6%;align-items:start}
+.history-photo {position:sticky;top:24px;background:#193752;isolation:isolate}
+.history-photo img {width:100%;height:clamp(460px,48vw,720px);object-fit:cover;object-position:50% 36%;opacity:.88}
+.history-photo::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#06264862,transparent 55%);pointer-events:none}
+.inner .history-copy h1 {font-size:clamp(32px,4.25vw,66px);margin:8px 0 26px}
+.inner .history-copy>p {font-size:clamp(17px,1.41vw,22px);line-height:1.5;max-width:49ch}
+.inner .history-copy>p:first-of-type {color:var(--ink)}
+.history-years {margin:clamp(24px,3vw,44px) 0 30px;border-top:1px solid var(--line)}
+.history-years details {border-bottom:1px solid var(--line)}
+.history-years summary {list-style:none;cursor:pointer;display:grid;grid-template-columns:25% 1fr 22px;gap:12px;align-items:center;padding:21px 0;line-height:1.35;transition:color .2s}
+.history-years summary::-webkit-details-marker {display:none}
+.history-years summary span {font:300 clamp(15px,1.45vw,22px)/1.4 Unbounded,sans-serif;letter-spacing:-.04em;color:var(--brand)}
+.history-years strong {font:400 clamp(17px,1.5vw,23px)/1.32 Tenor,sans-serif;overflow-wrap:anywhere}
+.history-years summary::after {content:"";width:18px;height:18px;background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat;transition:transform .28s}
+.history-years details[open] summary::after {transform:rotate(45deg)}
+.history-years summary:is(:hover,:focus-visible),.history-years details[open] summary {color:var(--brand)}
+.inner .history-years p {margin:0 5% 24px calc(25% + 12px);font-size:clamp(16px,1.2vw,19px);line-height:1.6}
+.history-next {display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.inner .history-next a {margin:0}
+@media(prefers-reduced-motion:no-preference){
+ .history-years details[open] p {animation:unfold-history .32s ease-out}
+ @keyframes unfold-history {from{opacity:0;transform:translateY(-5px)}}
+}
+@media(max-width:1000px){
+ .chronicle {grid-template-columns:35% minmax(0,1fr);gap:4%}
+ .inner .history-years p {margin-left:0}
+ .history-years summary span {font-size:14px}
+}
+@media(max-width:760px){
+ .chronicle {display:block}
+ .history-photo {position:relative;top:auto;margin-bottom:26px}
+ .history-photo img {height:clamp(174px,45vw,285px);object-position:50% 21%}
+ .inner .history-copy h1 {font-size:clamp(25px,6.8vw,39px);margin:0 0 18px}
+ .inner .history-copy>p {font-size:17px;margin-block:12px}
+ .history-years summary {grid-template-columns:minmax(72px,24%) 1fr 18px;gap:10px;padding:17px 0}
+ .history-years summary span {font-size:13px;overflow-wrap:anywhere}
+ .history-years strong {font-size:16px}
+ .history-next {gap:12px 16px}
+}

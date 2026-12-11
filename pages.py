@@ -1,3 +1,4 @@
+from history import history
 import settings as cfg
 from metadata_site import metadata,versioned
 from partners import presentation
@@ -301,11 +302,12 @@ def content(path,q,t,title,fields,errors,receipt):
         if cfg.LIVE:
             return heading+'<section class="info">'+''.join('<p>'+esc(part)+'</p>' for part in cfg.POLICIES[t.lang].splitlines())+'</section>'
         return heading+'<section class="info"><p>'+t('Организация, имя, контакты и сведения о заказе хранятся в локальной базе для обработки запроса. Доступ есть у оператора стенда. Для удаления записи сообщите ему номер заявки.')+'</p><p>'+t('События выбора товара и переходов к продавцам учитываются отдельно, без контактных данных. При переходе на сайт продавца действуют его правила.')+'</p></section>'+link('/feedback/',t('Контакты'))
+    if path=='/heritage-history/':
+        return history(title,t,link)
     editorial={
       '/about/':('chortoq-premium-opening.jpg','Из Чартака','История CHORTOQ начинается с источника в Наманганской области.','В Чартаке разливают минеральную и артезианскую воду в стекло и ПЭТ.',['/sources/','/production/','/heritage-history/','/quality/','/feedback/']),
       '/sources/':('well.jpg','Chortoq Classic','Минеральная вода из скважины № 32. Глубина источника — 507 м.','Артезианская вода из скважины глубиной 160 м.',['/product/chortoq-classic/','/product/chortoq-suv/','/production/']),
       '/production/':('factory.jpg','Розлив и контроль','После добычи минеральная вода отстаивается в накопительных ёмкостях.','На линии розлива автоматический контроль дополняют ручной проверкой.',['/sources/','/quality/','/products/']),
-      '/heritage-history/':('heritage.jpg','1947','В долине реки Чартак-Сай во время поисков нефти обнаружили горячую минеральную воду.','Сегодня Classic добывают из скважины № 32 в Наманганской области.',['/sources/','/about/','/product/chortoq-classic/']),
       '/research/':('well.jpg','Chortoq Classic','В архиве производителя собраны исследования минеральной воды и заключения профильных институтов.','Минеральная вода из скважины № 32. Глубина источника — 507 м.',['/quality/','/sources/'])
     }
     if path in editorial:
