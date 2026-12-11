@@ -170,54 +170,115 @@ main>.actions {margin:0 auto;padding-block:40px;gap:14px}
 }
 @media(prefers-reduced-motion:reduce){.inner *,.inner *::after {transition:none!important}}
 
-/* A quiet reference article. Site navigation retains the CHORTOQ treatment. */
-.wiki-article {
-  --wiki-link:#274f8a; --wiki-rule:#b9c3cb;
-  display:grid; grid-template-columns:minmax(140px,1fr) minmax(0,3.8fr) minmax(205px,1.45fr);
-  grid-template-areas:". head head" "toc intro facts" "toc text facts";
-  column-gap:clamp(20px,3vw,44px); row-gap:14px; align-items:start;
-  font:16px/1.62 system-ui,sans-serif; color:#20262d;
+/* History of Chartak */
+.heritage-intro {
+  display:grid;
+  grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
+  background:#e5edf3;
 }
-.wiki-head {grid-area:head;border-bottom:1px solid var(--wiki-rule);padding-block:5px 12px}
-.inner .wiki-article :is(h1,h2) {font-family:Georgia,"Times New Roman",serif;letter-spacing:normal;font-weight:400;text-wrap:initial}
-.inner .wiki-head h1 {font-size:clamp(31px,4.1vw,52px);max-width:none}
-.wiki-intro {grid-area:intro}
-.wiki-text {grid-area:text}
-.wiki-toc {
-  grid-area:toc;position:sticky;top:24px;align-self:start;min-width:0;
-  border-top:1px solid var(--wiki-rule);padding:13px 0 0;font-size:14px;
+.heritage-summary {
+  align-self:center;
+  padding:clamp(30px,5vw,74px);
 }
-.wiki-article a {color:var(--wiki-link);overflow-wrap:anywhere}
-.wiki-article a:hover {text-decoration:underline;text-underline-offset:3px}
-.inner .wiki-article p {font:inherit;color:inherit;max-width:72ch;margin:0 0 12px}
-.inner .wiki-article .wiki-lead {margin-top:0}
-.wiki-article ol,.wiki-article ul {margin:8px 0 0;padding-left:1.4em;line-height:1.6}
-.wiki-toc li {margin:7px 0;padding-left:2px}
-.wiki-toc li::marker,.wiki-notes li::marker {color:#596978}
-.inner .wiki-article .wiki-toc h2,.inner .wiki-facts h2 {font:600 15px/1.4 system-ui,sans-serif}
-.wiki-facts {grid-area:facts;background:#f8fafb;border:1px solid var(--wiki-rule);padding:8px;font-size:13px}
-.inner .wiki-facts h2 {text-align:center;background:#e0eaf2;padding:7px}
-.wiki-facts figure {margin:8px 0 2px}
-.wiki-facts img {width:100%;height:auto;aspect-ratio:1.12;object-fit:cover;object-position:50% 31%}
-.wiki-facts figcaption {text-align:center;color:#505c65;padding:6px 0;line-height:1.35}
-.wiki-facts dl {margin:0}
-.wiki-facts dl div {display:grid;grid-template-columns:44% 1fr;gap:6px;padding:6px 3px;border-top:1px solid #d8e0e6;line-height:1.4}
-.wiki-facts dt {font-weight:600}
-.wiki-facts dd {margin:0;overflow-wrap:anywhere}
-.wiki-text section,.wiki-notes li {scroll-margin-top:24px}
-.wiki-text section+section {margin-top:28px}
-.inner .wiki-text h2 {font-size:clamp(22px,2.35vw,30px);padding-bottom:5px;border-bottom:1px solid var(--wiki-rule);margin:0 0 11px}
-.wiki-ref {line-height:0;margin-left:.2em}
-.wiki-notes li {margin-bottom:8px}
-.wiki-notes li:target {background:#dbe9f7}
-@media(max-width:960px) {
- .wiki-article {grid-template-columns:minmax(0,1fr) minmax(185px,.48fr);
-  grid-template-areas:"head head" "intro facts" "toc facts" "text facts"}
- .wiki-toc {position:static;background:#eef3f7;border:1px solid var(--wiki-rule);padding:12px 14px;margin-bottom:15px}
+.inner .heritage-place {
+  margin:0 0 21px;
+  color:var(--brand);
+  font-size:14px;
 }
-@media(max-width:630px) {
- .wiki-article {grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "intro" "toc" "facts" "text";font-size:15px;row-gap:14px}
- .wiki-facts {width:min(100%,375px);margin-bottom:12px}
- .wiki-facts img {aspect-ratio:1.55}
- .wiki-toc {margin-bottom:0}
+.inner .heritage-summary h1 {
+  max-width:12ch;
+  font-size:clamp(35px,5.15vw,75px);
+  text-wrap:initial;
+}
+.inner .heritage-lead {
+  max-width:34ch;
+  margin:24px 0 0;
+  font-size:clamp(18px,1.65vw,24px);
+  color:var(--ink);
+}
+.heritage-intro figure {
+  margin:0;
+  position:relative;
+  min-height:clamp(340px,35vw,522px);
+  background:#dce4ec;
+}
+.heritage-intro img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 24%;
+}
+.heritage-timeline {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(16px,2.5vw,36px);
+  margin:clamp(32px,5vw,72px) 0 0;
+  padding:0;
+  list-style:none;
+}
+.heritage-timeline li {
+  min-width:0;
+  padding:18px 0 0;
+  border-top:1px solid var(--line);
+  scroll-margin-top:22px;
+}
+.inner .heritage-year {
+  margin:0 0 12px;
+  color:var(--brand);
+  font:300 clamp(19px,2.1vw,31px)/1.3 Unbounded,sans-serif;
+  letter-spacing:-.04em;
+}
+.inner .heritage-timeline h2 {
+  font:400 clamp(17px,1.6vw,24px)/1.3 Tenor,sans-serif;
+  letter-spacing:normal;
+  text-wrap:initial;
+}
+.inner .heritage-detail {
+  margin:9px 0 0;
+  font-size:16px;
+  line-height:1.5;
+}
+.heritage-footer {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:12px 32px;
+  justify-content:space-between;
+  border-top:1px solid var(--line);
+  padding-top:16px;
+  margin-top:clamp(28px,4vw,50px);
+  font-size:14px;
+}
+.heritage-footer #notes,.heritage-footer ul {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 16px;
+  align-items:baseline;
+}
+.heritage-footer #notes span {color:var(--muted)}
+.heritage-footer ul {margin:0;padding:0;list-style:none}
+.heritage-link {color:var(--brand);text-underline-offset:3px;text-decoration:underline}
+.heritage-link:hover {color:var(--ink)}
+@media(max-width:940px) {
+  .heritage-timeline {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:670px) {
+  .heritage-intro {grid-template-columns:1fr}
+  .heritage-summary {padding:24px 20px}
+  .inner .heritage-summary h1 {max-width:none;font-size:clamp(27px,7vw,41px)}
+  .inner .heritage-place {margin-bottom:12px;line-height:1.4}
+  .inner .heritage-lead {font-size:17px;margin-top:15px}
+  .heritage-intro figure {min-height:clamp(151px,46vw,230px)}
+  .heritage-intro img {object-position:50% 24%}
+  .heritage-timeline {grid-template-columns:1fr;gap:14px}
+  .heritage-timeline li {
+    display:grid;
+    grid-template-columns:minmax(77px,25%) minmax(0,1fr);
+    column-gap:12px;
+    padding-top:13px;
+  }
+  .inner .heritage-year {grid-row:span 2;margin:0;font-size:clamp(13px,3.9vw,18px)}
+  .inner .heritage-detail {margin-top:5px;font-size:15px}
 }
