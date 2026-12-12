@@ -41,8 +41,17 @@ with sync_playwright() as api:
         expect(city).to_have_attribute('aria-invalid','true')
         expect(page.locator('.error-summary')).to_be_focused()
         page.locator('.error-summary a[href="#field-city"]').click()
-        city.focus()
-        page.keyboard.insert_text('Ташкент')
+        city.click()
+        expect(city).to_be_focused()
+        city.press_sequentially('Toshkent')
+        expect(city).to_have_value('Toshkent')
+        city.select_text()
+        if sys.argv[1]=='webkit' and sys.platform.startswith('linux'):
+            # WebKitGTK's automation insertText drops Cyrillic. Exercise the
+            # browser editor (including its input event), never assign .value.
+            assert page.evaluate("document.execCommand('insertText',false,'Ташкент')")
+        else:
+            page.keyboard.insert_text('Ташкент')
         expect(city).to_have_value('Ташкент')
         page.go_back()
         expect(city).to_have_value('Ташкент')
