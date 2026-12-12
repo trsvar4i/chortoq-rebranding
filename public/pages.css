@@ -145,3 +145,5 @@ select,input,textarea {font:inherit;min-width:0;width:100%;max-width:100%;border
 .error-summary a {text-decoration:underline;display:inline-block;padding:5px 0}
 .inquiry input,.inquiry textarea,.inquiry select {scroll-margin-top:40px}
 @media(max-width:760px){.foot a,.inner a.text-link,.route a,.source-copy a {min-height:44px;align-content:center}}
+
+@media (scripting:none) { html {scroll-behavior:auto} }
