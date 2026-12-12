@@ -284,3 +284,4 @@ Chortoq Classic · основные ионы|Chortoq Classic · main ions|Chorto
 Сравнить воду|Compare waters|Suvlarni solishtirish|Суларды салыстыру
 В этом формате нет в каталоге|Not listed in this format|Bu format katalogda yo‘q|Бұл формат каталогта жоқ
 Формат|Format|Format|Пішім
+Наверх|Back to top|Yuqoriga|Жоғарыға

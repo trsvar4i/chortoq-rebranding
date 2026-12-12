@@ -34,7 +34,7 @@ def presentation(t, link, sku):
     count=FORMATS[line_of(default)][VARIANTS[default][1]][0]
     selected='<p class="carry">'+t('Ваш выбор')+' · '+escape(label(sku,t))+'</p>' if sku else ''
     return f'''<div class="partner">
-      <header class="overture">
+      <header class="overture" id="intro">
        <img alt="" src="/assets/chortoq-premium-opening.jpg" fetchpriority="high">
        <div class="shell"><div class="opening">
         <h1>{t('Партнёрам')}</h1>
@@ -48,7 +48,7 @@ def presentation(t, link, sku):
          <div class="index"><span>Premium</span><span>Classic</span><span>SUV</span></div></div></div>
         <div class="script">{chapters}</div>
       </section>
-      <section class="freight"><div class="shell">
+      <section class="freight" id="estimate"><div class="shell">
         <div><h2>{t('Объём поставки')}</h2><p>{t('Выберите воду и укажите число упаковок. Точную фасовку и условия отгрузки подтвердит отдел продаж.')}</p>
         {action('/products/','Вся продукция','plain')}</div>
         <form action="/request/" method="get" class="estimate">
@@ -60,11 +60,11 @@ def presentation(t, link, sku):
           <button class="deal light">{t('Запросить оптовую поставку')}</button>
         </form>
       </div></section>
-      <section class="origin shell"><div class="inspection"><img src="/assets/factory.jpg" alt="" loading="lazy"></div>
+      <section class="origin shell" id="bottling"><div class="inspection"><img src="/assets/factory.jpg" alt="" loading="lazy"></div>
         <div><span class="signature">{t('Чартак, Ферганская долина')}</span><h2>{t('Розлив и контроль')}</h2>
         <p>{t('На линии розлива автоматический контроль дополняют ручной проверкой.')}</p>
         <div class="deals">{action('/quality/','Сертификаты','solid',sku=sku)}{action('/production/','Производство','plain')}</div></div>
       </section>
-      <section class="overseas"><div class="shell"><h2>{t('Экспорт')}</h2><p>{t('Найдите импортёра в своей стране или обсудите с нами выход на новый рынок.')}</p>
+      <section class="overseas" id="export"><div class="shell"><h2>{t('Экспорт')}</h2><p>{t('Найдите импортёра в своей стране или обсудите с нами выход на новый рынок.')}</p>
       <div class="deals">{action('/export-import/','Найти импортёра','solid',sku=sku)}{request('export','Обсудить новый рынок','plain')}</div></div></section>
       </div>'''

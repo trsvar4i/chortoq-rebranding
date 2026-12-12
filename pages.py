@@ -83,16 +83,18 @@ def render(lang,path,q,fields=None,errors=None,receipt=None):
     langs=''.join(f'<a href="{PREFIX[l]}{esc(path+query)}" lang="{l if l!="kz" else "kk"}" {"aria-current=true" if l==lang else ""}>{l.upper()}</a>' for l in LANGS)
     logo='<a class="brand" href="/"><img src="/assets/logo-symbol.svg" alt=""><span>CHORTOQ</span></a>'
     header=f'''<a class="skip" href="#content">{t('К содержанию')}</a>
-    <header class="topbar" id="top"><div class="shell header-inner">{logo}
+    <header class="topbar" id="top" tabindex="-1"><div class="shell header-inner">{logo}
     <nav class="desktop-nav">{navlinks(menu,t)}</nav><div class="header-actions">
     <details class="languages"><summary aria-label="{t('Язык')}">{lang.upper()} ⌄</summary><div>{langs}</div></details>
     {link('/where-to-buy/',t('Где купить'),'button head-buy',sku=sku or ('premium' if path=='/' else PRODUCTS.get(path,'')))}
     <details class="mobile-menu"><summary aria-label="{t('Меню')}"><span></span><span></span></summary>
     <nav><div class="switch-lang">{langs}</div>{navlinks(menu+more,t)}</nav></details></div></div></header>'''
-    footer=f'''<footer class="footer"><div class="shell foot">{logo}<nav>{navlinks(menu,t)}</nav>
+    footer=f'''<footer class="footer"><div class="shell foot"><div class="foot-signature">{logo}
+    <a class="back-top" href="#top">{t('Наверх')} <span aria-hidden="true">↑</span></a></div><nav>{navlinks(menu,t)}</nav>
     <nav>{navlinks(more,t)}</nav><div>{link('/where-to-buy/',t('Где купить'))}
     {phone('+998 99 887 05 55')}{email('info@chortoq.com')}{link('/feedback/#supply',t('Стать поставщиком CHORTOQ'))}
-    <div class="switch-lang">{langs}</div><label class="stats" hidden><input type="checkbox" id="statistics">{t('Анонимная статистика действий')}</label></div></div></footer>'''
+    <div class="switch-lang">{langs}</div><label class="stats" hidden><input type="checkbox" id="statistics">{t('Анонимная статистика действий')}</label></div></div>
+    <div class="tide" aria-hidden="true"><div class="tide-mark">CHORTOQ</div></div></footer>'''
     # Localize navigation targets once, keeping alternate-language links absolute.
     def scoped(markup):
         return re.sub(r'href="(/(?!assets/)[^"]*)"(?!(?: lang=))',lambda m:'href="'+pref+m[1]+'"',markup)
@@ -291,7 +293,7 @@ def content(path,q,t,title,fields,errors,receipt):
             for key,copy in [('classic',first),('suv',second)]:
                 dest,pic,name,_=LINES[key]
                 pic=pic.replace('.png','.webp')
-                body+=f'<section class="spring"><img src="{pic}" alt=""><div><h2>{name}</h2><p>{t(copy)}</p>'+link(dest,t('Выберите вариант')+' ↗')+'</div></section>'
+                body+=f'<section class="spring"><img src="{pic}" alt=""><div><h2>{name}</h2><p>{t(copy)}</p>'+link(dest,t('Выберите вариант')+' →')+'</div></section>'
             links=links[2:]
         else:
             body+='<div class="chapter"><h2>'+t(sub)+'</h2><div><p>'+t(first)+'</p><p>'+t(second)+'</p>'
@@ -299,4 +301,6 @@ def content(path,q,t,title,fields,errors,receipt):
                 body+=link('https://chortoq.com/research/',t('Открыть исследования')+' ↗','cta')
             body+='</div></div>'
         return body+'</article><nav class="related">'+navlinks(links,t)+'</nav>'
-    return heading+link('/',t('Главная'),'cta')
+    return ('<section class="lost"><span aria-hidden="true">404</span>'+heading+
+            '<div class="actions">'+link('/',t('Главная'),'cta')+
+            link('/products/',t('Вся продукция'),'cta alt')+'</div></section>')
