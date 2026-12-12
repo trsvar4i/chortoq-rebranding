@@ -9,3 +9,6 @@ CONSENT_VERSION=
 POLICY_DIR=/etc/chortoq/policy
 RETENTION_DAYS=
 BUSINESS_APPROVED=no
+# Dedicated approved remote repository, initialized separately
+RESTIC_REPOSITORY=
+RESTIC_PASSWORD_FILE=/etc/chortoq/restic-password

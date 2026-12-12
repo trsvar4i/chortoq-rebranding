@@ -11,15 +11,20 @@ jobs:
         with:
           python-version: "3.12"
       - run: |
-          python -m pip install ruff
+          python -m pip install -r requirements-test.txt
           ruff check --select E9,F63,F7,F82 .
           python -B check.py
           python -B test_release.py
+          sudo apt-get update -qq
+          sudo apt-get install -y restic caddy
+          CHORTOQ_HOST=example.org caddy validate --config deploy/Caddyfile --adapter caddyfile
+          sh tests/restore.sh
           for script in public/*.js public/assets/*.js; do node --check "$script"; done
   smoke:
     needs: checks
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
     steps:
@@ -28,7 +33,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: |
-          python -m pip install playwright
+          python -m pip install -r requirements-test.txt
           python -m playwright install --with-deps ${{ matrix.browser }}
           DATA_DIR="$RUNNER_TEMP/qa" python -B server.py 8787 &
           trap 'kill $!' EXIT

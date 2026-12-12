@@ -41,14 +41,14 @@
   if (reducedMotion.matches || video.dataset.save || network?.saveData ||
       ['slow-2g','2g','3g'].includes(network?.effectiveType) || hero.dataset.line !== 'premium') return;
   const mobile = matchMedia('(max-width:760px)').matches;
+  // Mobile stays on the poster until the visitor opts in to video.
+  if (mobile) return;
   let repeat = false;
   try { repeat = sessionStorage.getItem('chortoq-intro') === '1'; } catch {}
   if (repeat) return;
   video.muted = true;
-  if (!mobile) {
-    hero.setAttribute('data-intro', '');
-    deadline = setTimeout(reveal, 550);
-  }
+  hero.setAttribute('data-intro', '');
+  deadline = setTimeout(reveal, 550);
   video.addEventListener('playing', () => {
     try { sessionStorage.setItem('chortoq-intro','1'); } catch {}
   }, {once:true});

@@ -163,7 +163,10 @@ if (document.querySelector('.filters, .inquiry') && window.fetch && window.Abort
     kk: ['Жүктелуде…', 'Жауап келмеді. Байланысты тексеріңіз.', 'Қайталау'],
     uz: ['Yuklanmoqda…', 'Javob kelmadi. Internetni tekshiring.', 'Qayta urinish']
   }[locale];
-  window.addEventListener('popstate', () => {
+  let renderedSearch = location.search;
+  window.addEventListener('popstate', event => {
+    // A fragment traversal keeps the current filters and any unsent form values.
+    if (!event.state?.filters && location.search === renderedSearch) return;
     if (new URLSearchParams(location.search).toString() !== query.toString()) location.reload();
   });
   document.addEventListener('submit', async event => {
@@ -201,10 +204,13 @@ if (document.querySelector('.filters, .inquiry') && window.fetch && window.Abort
       if (post && next.querySelector('[role=status]')) record('request',fields.get('sku'));
       if (!post) {
         history.pushState({filters:true}, '', url);
+        renderedSearch = location.search;
         query = url.searchParams;
         document.querySelectorAll('a[lang]').forEach(link => link.search = url.search);
         if (query.get('city') && query.get('sku')) record('search',query.get('sku'));
       }
+      // Focus once below. Native autofocus is only needed on full-page submissions.
+      next.querySelectorAll('[autofocus]').forEach(el => el.removeAttribute('autofocus'));
       document.querySelector('main .inner').replaceWith(next);
       const target = next.querySelector('[aria-invalid=true], [role=alert], [role=status], .filters + *');
       if (target) {

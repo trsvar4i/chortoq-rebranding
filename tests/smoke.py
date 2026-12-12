@@ -1,14 +1,22 @@
 """Run against an isolated demo DB only. Browsers installed by CI."""
 from playwright.sync_api import sync_playwright,expect
-import sys, re
-base='http://127.0.0.1:8787'
+import sys, re, os
+from urllib.parse import parse_qs
+base='http://127.0.0.1:'+os.getenv('SMOKE_PORT','8787')
 with sync_playwright() as api:
     browser=getattr(api,sys.argv[1]).launch()
     for width,height in [(375,812),(1440,900)]:
         page=browser.new_page(viewport={'width':width,'height':height})
+        page.set_default_navigation_timeout(120000)
         errors=[]
         page.on('pageerror',lambda error: errors.append(str(error)))
-        page.goto(base+'/')
+        page.goto(base+'/',wait_until='domcontentloaded')
+        page.evaluate('document.fonts.ready.then(() => true)')
+        if width==375:
+            assert page.locator('video').evaluate('v => v.paused')
+        sizes=page.evaluate('''() => performance.getEntriesByType("resource").filter(r=>!r.name.includes(".mp4")).map(r=>[r.name,r.encodedBodySize])''')
+        print(width, 'bytes excluding video:',sum(n for url,n in sizes)+len(page.content().encode()),flush=True)
+        assert not any('.png' in url for url,n in sizes),sizes
         expect(page.locator('#hero-products')).to_be_visible()
         expect(page.locator('#hero-title')).to_have_css('opacity','1',timeout=1800)
         page.locator('[data-switch=suv]').click()
@@ -22,18 +30,32 @@ with sync_playwright() as api:
         page.locator('.filters button').click()
         expect(page.locator('.filters + *')).to_contain_text(re.compile('Saxiy|Ташкент'))
         page.goto(base+'/partners/')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.locator('.estimate input[name=amount]').fill('25')
         expect(page.locator('output')).to_have_text('300')
         page.locator('.estimate button').click()
         expect(page.locator('.inquiry input[name=amount]')).to_have_value('25')
         page.locator('.inquiry button').click()
         expect(page.locator('.error-summary')).to_be_visible()
-        for name,value in [('name','QA'),('email','sample@example.org'),('city','Ташкент'),('company','Demo')]:
+        city=page.locator('#field-city')
+        expect(city).to_have_attribute('aria-invalid','true')
+        expect(page.locator('.error-summary')).to_be_focused()
+        page.locator('.error-summary a[href="#field-city"]').click()
+        city.focus()
+        page.keyboard.insert_text('Ташкент')
+        expect(city).to_have_value('Ташкент')
+        page.go_back()
+        expect(city).to_have_value('Ташкент')
+        for name,value in [('name','QA'),('email','sample@example.org'),('company','Demo')]:
             page.locator(f'.inquiry input[name={name}]').fill(value)
         page.locator('[name=consent]').check()
         # The server rejects form submissions faster than three seconds.
         page.wait_for_timeout(3100)
-        page.locator('.inquiry button').click()
+        expect(city).to_have_value('Ташкент')
+        with page.expect_response(lambda r:r.request.method=='POST' and '/request/' in r.url) as result:
+            page.locator('.inquiry button').click()
+        assert parse_qs(result.value.request.post_data)['city']==['Ташкент']
+        assert result.value.status==200,result.value.status
         expect(page.locator('.notice[role=status]')).to_contain_text('CH-')
         page.goto(base+'/product/chortoq-premium/?sku=premium-glass-500')
         page.locator('footer a[lang=en]').click()

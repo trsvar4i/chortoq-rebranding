@@ -4,6 +4,7 @@ import logging
 import os
 import sqlite3
 import sys
+import subprocess
 import time
 from contextlib import closing
 from datetime import date,timedelta
@@ -57,7 +58,11 @@ def maintain(folder):
     with closing(sqlite3.connect(server.DB)) as db:
         with db:
             db.execute('PRAGMA secure_delete=ON')
-            db.execute("DELETE FROM requests WHERE created<datetime('now',?)",(f'-{cfg.RETENTION} days',))
+            cutoff=(f'-{cfg.RETENTION} days',)
+            overdue=db.execute("SELECT count(*) FROM requests WHERE delivery=1 AND status!='sent' AND created<datetime('now',?)",cutoff).fetchone()[0]
+            if overdue:
+                log.error('Overdue undelivered requests require manual review: %d',overdue)
+            db.execute("DELETE FROM requests WHERE (delivery=0 OR status='sent') AND created<datetime('now',?)",cutoff)
             db.execute("DELETE FROM events WHERE created<datetime('now',?)",(f'-{cfg.RETENTION} days',))
             db.execute("DELETE FROM limits WHERE expires<=?",(int(time.time()),))
         db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
@@ -68,6 +73,12 @@ def maintain(folder):
             if copy.execute('PRAGMA integrity_check').fetchone()!=('ok',):raise RuntimeError('Backup failed')
         tmp.chmod(0o600)
         tmp.replace(dest)
+    if cfg.LIVE:
+        # One stable group across dated files. Retain the latest recovery point.
+        restic=['restic','--no-cache']
+        subprocess.run(restic+['backup','--tag','chortoq',str(dest)],check=True,timeout=1800)
+        subprocess.run(restic+['forget','--tag','chortoq','--group-by','host,tags',
+            '--keep-last','1','--keep-within',f'{min(30,cfg.RETENTION)}d','--prune'],check=True,timeout=1800)
     for item in folder.glob('chortoq-????-??-??.sqlite3'):
         if date.fromisoformat(item.stem[8:])<=date.today()-timedelta(days=min(30,cfg.RETENTION)):
             item.unlink()

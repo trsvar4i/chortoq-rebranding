@@ -14,12 +14,31 @@ class Links(HTMLParser):
         self.ids=set()
     def handle_starttag(self,tag,attrs):
         attrs=dict(attrs)
+        if 'srcset' in attrs:
+            self.paths.append(attrs['srcset'])
         if 'id' in attrs:
             self.ids.add(attrs['id'])
         if tag in ('a','img','source','script','link') and ('src' in attrs or 'href' in attrs):
             self.paths.append(attrs.get('href',attrs.get('src','')))
 
+def check_logistics(formats):
+    # Only published levels. Coffee pallet and truck counts use cases.
+    for line,packs in formats.items():
+        for pack,row in packs.items():
+            if not row:
+                assert line=='juice', (line,pack)
+                continue
+            assert 1<=len(row)<=4 and all(type(n) is int and n>0 for n in row),(line,pack)
+            case=row[0]
+            units=[n*case if line=='coffee' and i in (1,2) else n for i,n in enumerate(row)]
+            assert all(n%case==0 for n in units),(line,pack)
+            if len(row)>=3:
+                assert 15<=units[2]/units[1]<=40,(line,pack)
+            if len(row)==4:
+                assert units[3]>=units[2],(line,pack)
+
 def check():
+    check_logistics(FORMATS)
     assert len(LINES)==7
     assert all(len(v)==4 for v in WORDS.values())
     results={}

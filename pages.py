@@ -119,7 +119,7 @@ def render(lang,path,q,fields=None,errors=None,receipt=None):
         inside+='<link rel="stylesheet" href="/assets/partners.css"><script defer src="/assets/partners.js"></script>'
     markup=f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b48">
-    <title>{esc(title)} · CHORTOQ</title><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/Unbounded.woff2">{alternatives}
+    <title>{esc(title)} · CHORTOQ</title>{alternatives}
     <link rel="icon" href="/assets/logo-symbol.svg"><link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/film.css"><link rel="stylesheet" href="/pages.css">{inside}
     <script defer src="/site.js"></script>{'<script defer src="/film.js"></script>' if path=='/' else ''}</head>
@@ -221,6 +221,12 @@ def inquiry(q,t,fields,errors,receipt):
         return f'<span class="error" id="err-{name}">'+t(errors[name])+'</span>' if name in errors else ''
     def row(name,control):
         attrs=f'id="field-{name}" '
+        if name=='city':
+            attrs+='autocomplete="address-level2" '
+        elif name=='country':
+            attrs+='autocomplete="country-name" '
+        if name=='consent' and name not in errors:
+            attrs+='aria-describedby="consent-policy" '
         if name in errors:
             attrs+=f'aria-invalid="true" aria-describedby="err-{name}" '
         control=re.sub(r'<(input|select|textarea) ',r'<\1 '+attrs,control,count=1)
@@ -254,8 +260,8 @@ def inquiry(q,t,fields,errors,receipt):
       {row('unit',select('unit',t('Единица'),{'':t('Выбрать'),'pieces':t('шт.'),'boxes':t('упак.'),'pallets':t('Палета')},values.get('unit','')))}
       <label class="wide check"><input type="checkbox" name="unknown" {"checked" if values.get("unknown") else ""}>{t("Объём нужно уточнить")}</label>
       <div class="wide">{note}</div>
-      <p class="wide">{'' if cfg.LIVE else t("На этом стенде заявки сохраняются локально. Для обращения в компанию используйте контакты.")} {link('/privacy/',t('Обработка данных'))}</p>
-      <div class="wide">{consent}</div>
+      {'' if cfg.LIVE else '<p class="wide">'+t("На этом стенде заявки сохраняются локально. Для обращения в компанию используйте контакты.")+'</p>'}
+      <div class="wide">{consent} <a id="consent-policy" href="/privacy/" target="_blank" rel="noopener">{t('Обработка данных')} ↗</a></div>
       <div class="wide"><button class="cta">{t("Отправить заявку" if cfg.LIVE else "Сохранить заявку")}</button> {link('/feedback/',t('Контакты'))}</div>
     </form>'''
     return body

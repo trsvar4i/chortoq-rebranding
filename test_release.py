@@ -37,6 +37,43 @@ class Release(unittest.TestCase):
         return dict(re.findall(r'name="(token|issued|signature)" value="([^"]+)"',html),
             name='Test',company='Test',email='qa@example.org',country='UZ',city='Ташкент',
             consent='yes',goal='sample',sku='premium-glass-500')
+    def test_retention(self):
+        with closing(sqlite3.connect(app.DB)) as db,db:
+            for status in ('pending','sending','retry','failed','sent'):
+                db.execute("INSERT INTO requests(token,status,delivery,created) VALUES(?,?,1,'2000-01-01')",(status,status))
+            db.execute("INSERT INTO requests(token,created) VALUES('demo','2000-01-01')")
+        with self.assertLogs('maintenance',level='ERROR'):
+            ops.maintain(self.folder/'copies')
+        for file in (app.DB,next((self.folder/'copies').glob('*.sqlite3'))):
+            with closing(sqlite3.connect(file)) as db:
+                self.assertEqual({r[0] for r in db.execute('SELECT token FROM requests')},{'pending','sending','retry','failed'})
+        with patch.object(cfg,'LIVE',True):
+            self.hit('/healthz')
+            self.assertEqual(self.code,503)
+
+    def test_proxy(self):
+        with patch.object(cfg,'LIVE',True),self.assertLogs('chortoq',level='ERROR'):
+            for headers in ({},{'HTTP_X_REAL_IP':'invalid'}):
+                self.hit('/events/',{},HTTP_ORIGIN=cfg.BASE,**headers)
+                self.assertEqual(self.code,500)
+            self.hit('/events/',dict(kind='search',consent='yes'),HTTP_ORIGIN=cfg.BASE,HTTP_X_REAL_IP='::1')
+            self.assertEqual(self.code,204)
+        with closing(sqlite3.connect(app.DB)) as db:
+            self.assertEqual(db.execute('SELECT sum(hits) FROM limits').fetchone()[0],1)
+
+    def test_city(self):
+        data=self.fields()
+        with patch('settings.time.time',return_value=1700000005):
+            html=self.hit('/request/',dict(data,city='   '))
+            self.assertEqual(self.code,422)
+            self.assertIn(b'aria-describedby="err-city"',html)
+            self.hit('/request/',data)
+            self.assertEqual(self.code,200)
+        with closing(sqlite3.connect(app.DB)) as db:
+            owner,payload=db.execute('SELECT owner,payload FROM requests').fetchone()
+            self.assertEqual(json.loads(payload)['city'],'Ташкент')
+            self.assertEqual(owner,'sample:'+app.OFFICES['Ташкент'])
+
     def test_outbox(self):
         data=self.fields()
         with patch('settings.time.time',return_value=1700000005):
@@ -67,7 +104,10 @@ class Release(unittest.TestCase):
         for change,code in [({'website':'bot'},403),({'consent':''},422),({'signature':'x'},422),({'name':'x'*181},422)]:
             self.hit('/request/',dict(data,**change))
             self.assertEqual(self.code,code)
-        for i in range(11):self.hit('/request/',data)
+        for i in range(20):
+            self.hit('/request/',data,REMOTE_ADDR='127.0.0.3')
+            self.assertEqual(self.code,422)
+        self.hit('/request/',data,REMOTE_ADDR='127.0.0.3')
         self.assertEqual(self.code,429)
         self.hit('/events/',{'kind':'variant'},REMOTE_ADDR='127.0.0.2')
         self.assertEqual(self.code,400)
@@ -92,6 +132,10 @@ class Release(unittest.TestCase):
             desc=set()
             for p in PAGES:
                 html=render(lang,p,{})
+                if p=='/heritage-history/':
+                    self.assertGreaterEqual(len(re.search(r'name="description" content="([^"]+)"',html)[1]),60)
+                if p=='/request/':
+                    self.assertIn('id="consent-policy" href="'+PREFIX[lang]+'/privacy/"',html)
                 desc.add(re.search(r'name="description" content="([^"]+)"',html)[1])
                 self.assertIn('hreflang="x-default"',html)
                 self.assertIn('og:image',html)
@@ -101,11 +145,11 @@ class Release(unittest.TestCase):
             self.assertIn(row['sku'],VARIANTS)
             self.assertTrue(row['url'].startswith('https://'))
             self.assertLessEqual(row['checked'],row['expires'])
-        for line,items in FORMATS.items():
-            for pack,counts in items.items():
-                if counts:self.assertTrue(all(isinstance(n,int) and n>0 for n in counts))
-                if counts and line!='coffee' and not 18<=counts[2]/counts[1]<=34:
-                    self.assertEqual((line,pack),('premium','glass-750'))
+        from check import check_logistics
+        check_logistics(FORMATS)
+        for bad in ([9,216,16416,15984],[12,1200,120],[12,1200,24000,12000]):
+            with self.assertRaises(AssertionError):
+                check_logistics({'premium':{'glass-750':bad}})
         self.assertNotIn('16 416',render('ru','/product/chortoq-premium/',{'sku':'premium-glass-750'}))
         self.assertNotIn('74 880',render('ru','/product/chortoq-coffe/',{}))
 

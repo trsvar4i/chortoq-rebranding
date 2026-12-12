@@ -3,6 +3,7 @@ from hashlib import sha256
 from functools import lru_cache
 import json, re
 import settings as cfg
+from history import INTRO
 from catalog import PUBLIC,LINES
 
 @lru_cache(None)
@@ -11,7 +12,7 @@ def hash_asset(url):
     return url+'?v='+sha256(file.read_bytes()).hexdigest()[:12]
 
 def versioned(html):
-    return re.sub(r'((?:src|poster|href)=")(/(?:assets/[a-zA-Z0-9_.-]+|[a-z]+\.(?:css|js)))"',lambda m:m[1]+hash_asset(m[2])+'"',html)
+    return re.sub(r'((?:src|srcset|poster|href)=")(/(?:assets/[a-zA-Z0-9_.-]+|[a-z]+\.(?:css|js)))"',lambda m:m[1]+hash_asset(m[2])+'"',html)
 
 def metadata(path,lang,title,t,body,products,prefix,pages):
     if path not in pages:
@@ -28,7 +29,7 @@ def metadata(path,lang,title,t,body,products,prefix,pages):
         schema.update({'@type':'Organization','name':'CHORTOQ','logo':cfg.BASE+'/assets/logo-symbol.svg'})
     else:
         # Only editorial paragraphs, never form values or query parameters.
-        snippets={'/products/':'Минеральная и артезианская вода, знакомые вкусы и стекло для сервировки.',
+        snippets={'/heritage-history/':INTRO,'/products/':'Минеральная и артезианская вода, знакомые вкусы и стекло для сервировки.',
           '/where-to-buy/':'Выберите город и формат упаковки.','/partners/':'Поставки воды для ресторанов, магазинов и дистрибьюторов.',
           '/feedback/':'Отдел продаж','/vendors/':'Выберите регион, чтобы связаться с отделом продаж.',
           '/request/':'Поставки для ресторанов, торговых сетей, опта и дистрибьюторов.',

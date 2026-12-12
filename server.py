@@ -4,6 +4,7 @@ from contextlib import closing
 from uuid import uuid4
 import os
 import sqlite3
+from ipaddress import ip_address
 import json
 import re
 import sys
@@ -126,7 +127,13 @@ def post(env,lang,path,q,reply):
     if env.get('CONTENT_TYPE','').split(';')[0].lower()!='application/x-www-form-urlencoded':
         return reply(415)
     ip=env.get('HTTP_X_REAL_IP') if cfg.LIVE else env.get('REMOTE_ADDR')
-    if limited(ip or 'unknown',path,10 if path=='/request/' else 60):
+    if cfg.LIVE:
+        try:
+            ip=str(ip_address(ip or ''))
+        except ValueError:
+            log.error('Missing or invalid X-Real-IP from reverse proxy')
+            return reply(500)
+    if limited(ip or 'unknown',path,20 if path=='/request/' else 60):
         return reply(429,extra=[('Retry-After','60')])
     try:
         data=dict(parse_qsl(env['wsgi.input'].read(int(size)).decode(),keep_blank_values=True,max_num_fields=40,errors='strict'))
