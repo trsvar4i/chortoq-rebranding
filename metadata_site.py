@@ -44,4 +44,10 @@ def metadata(path,lang,title,t,body,products,prefix,pages):
     for key,value in [('description',description),('og:title',title+' · CHORTOQ'),('og:type','website'),('og:description',description),('og:image',cfg.BASE+image),('og:url',url),('twitter:card','summary_large_image'),('twitter:title',title+' · CHORTOQ'),('twitter:description',description),('twitter:image',cfg.BASE+image)]:
         tags.append(f'<meta {"property" if key.startswith("og:") else "name"}="{key}" content="{escape(value)}">')
     tags.append('<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace('<',r'\u003c')+'</script>')
+    if path not in ('/','/partners/','/products/'):
+        trail=['/']+(['/products/'] if path in products else [])+[path]
+        crumbs={'@context':'https://schema.org','@type':'BreadcrumbList',
+                'itemListElement':[{'@type':'ListItem','position':i,'name':t(pages[p]),
+                                    'item':cfg.BASE+prefix[lang]+p} for i,p in enumerate(trail,1)]}
+        tags.append('<script type="application/ld+json">'+json.dumps(crumbs,ensure_ascii=False).replace('<',r'\u003c')+'</script>')
     return ''.join(tags)

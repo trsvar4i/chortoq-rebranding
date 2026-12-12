@@ -48,4 +48,5 @@ jobs:
 
           if [ "${{ matrix.browser }}" = chromium ]; then
             sh tests/catalog-check.sh approved-catalog
+            python tests/layout.py
           fi

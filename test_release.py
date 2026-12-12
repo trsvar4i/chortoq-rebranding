@@ -140,6 +140,15 @@ class Release(unittest.TestCase):
                 self.assertIn('hreflang="x-default"',html)
                 self.assertIn('og:image',html)
             self.assertEqual(len(desc),len(PAGES))
+    def test_localized_breadcrumbs(self):
+        for lang in LANGS:
+            path='/product/chortoq-premium/'
+            html=render(lang,path,{'sku':'premium-glass-500'})
+            data=[json.loads(block) for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>',html)]
+            trail=next(block for block in data if block['@type']=='BreadcrumbList')
+            self.assertEqual([item['item'] for item in trail['itemListElement']],
+                [cfg.BASE+PREFIX[lang]+p for p in ('/','/products/',path)])
+
     def test_compare_and_estimate(self):
         for lang in LANGS:
             html=render(lang,'/products/',{'pack':'pet-1500'})
