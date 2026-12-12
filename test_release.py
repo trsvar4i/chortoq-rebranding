@@ -140,6 +140,30 @@ class Release(unittest.TestCase):
                 self.assertIn('hreflang="x-default"',html)
                 self.assertIn('og:image',html)
             self.assertEqual(len(desc),len(PAGES))
+    def test_compare_and_estimate(self):
+        for lang in LANGS:
+            html=render(lang,'/products/',{'pack':'pet-1500'})
+            comparison=html.split('id="compare"',1)[1].split('</section>',1)[0]
+            self.assertEqual(comparison.count('?sku='),3)
+            self.assertIn(PREFIX[lang]+'/product/chortoq-suv/?sku=suv-pet-1500-still',comparison)
+            self.assertNotIn('premium-glass',comparison)
+            form=render(lang,'/request/',{})
+            from html import unescape
+            sizes=json.loads(unescape(re.search(r'data-packs="([^"]+)"',form)[1]))
+            self.assertEqual(sizes['premium-glass-750'],{'boxes':9})
+            self.assertEqual(sizes['premium-glass-500'],{'boxes':12,'pallets':840})
+            self.assertEqual(sizes['coffee-can-250-latte']['pallets'],2880)
+            self.assertTrue(all(key in sizes for key in VARIANTS))
+            self.assertEqual(form.count('<optgroup '),7)
+            self.assertEqual(form.count('</optgroup>'),7)
+
+    def test_form_escaping(self):
+        entered='AT&T "Sales" <demo>'
+        html=render('ru','/request/',{},fields={'company':entered,'note':entered})
+        self.assertNotIn(entered,html)
+        self.assertIn('AT&amp;T &#34;Sales&#34; &lt;demo&gt;',html)
+        self.assertNotIn('AT&amp;amp;T',html)
+
     def test_data(self):
         for row in SELLERS:
             self.assertIn(row['sku'],VARIANTS)

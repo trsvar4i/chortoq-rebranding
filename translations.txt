@@ -277,3 +277,10 @@ Chortoq Classic · основные ионы|Chortoq Classic · main ions|Chorto
 Два источника|Two sources|Ikki manba|Екі су көзі
 В Чартаке разливают минеральную Chortoq Classic и артезианскую Chortoq SUV.|Chortoq Classic mineral water and Chortoq SUV artesian water are bottled in Chartak.|Chortoq Classic mineral suvi va Chortoq SUV artezian suvi Chortoqda idishlarga quyiladi.|Chortoq Classic минералды суы мен Chortoq SUV артезиан суы Шартақта бөтелкеге құйылады.
 По материалам CHORTOQ|Based on CHORTOQ publications|CHORTOQ materiallari asosida|CHORTOQ материалдары бойынша
+
+Предварительный расчёт|Order estimate|Dastlabki hisob-kitob|Алдын ала есеп
+Распечатать расчёт|Print estimate|Hisob-kitobni chop etish|Есепті басып шығару
+Количество штук уточнит отдел продаж|Sales will confirm the number of units|Dona sonini savdo bo‘limi aniqlashtiradi|Дана санын сату бөлімі нақтылайды
+Сравнить воду|Compare waters|Suvlarni solishtirish|Суларды салыстыру
+В этом формате нет в каталоге|Not listed in this format|Bu format katalogda yo‘q|Бұл формат каталогта жоқ
+Формат|Format|Format|Пішім

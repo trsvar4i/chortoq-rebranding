@@ -282,3 +282,24 @@ main>.actions {margin:0 auto;padding-block:40px;gap:14px}
   .inner .heritage-year {grid-row:span 2;margin:0;font-size:clamp(13px,3.9vw,18px)}
   .inner .heritage-detail {margin-top:5px;font-size:15px}
 }
+
+/* Compare one container size across the three core lines. */
+.water-compare {padding-block:clamp(36px,5vw,80px);scroll-margin-top:28px;color:var(--ink)}
+.water-compare :is(h2,h3) {font:300 clamp(20px,2.1vw,32px)/1.2 Unbounded,sans-serif;letter-spacing:-.035em}
+.water-compare h2 {font-size:clamp(26px,3.6vw,56px)}
+.compare-heading,.compare-row {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px;padding-block:28px;border-bottom:1px solid var(--rule)}
+.compare-heading form,.compare-row > div+div {display:flex;gap:12px 24px;align-items:end;flex-wrap:wrap}
+.compare-heading label {flex:1 1 150px;min-width:0;display:grid;gap:8px}
+.compare-heading select {background:transparent;border:0;border-bottom:1px solid var(--brand);padding-inline:0;color:inherit}
+.compare-heading .cta {border-radius:30px;padding-inline:24px}
+.compare-row p {margin:8px 0 0;color:var(--muted);line-height:1.45}
+.compare-row a {display:inline-flex;gap:14px;align-items:center;min-height:44px;border-bottom:1px solid var(--rule);color:var(--brand)}
+.compare-row a:hover {border-color:currentColor}
+@media(max-width:760px){
+  .compare-heading,.compare-row {grid-template-columns:minmax(0,1fr);gap:14px;padding-block:22px}
+  .compare-heading form {gap:14px}
+}
+
+@media(max-width:640px){
+  .listing .jump {column-gap:14px;row-gap:12px;font:14px/19px Tenor,sans-serif}
+}

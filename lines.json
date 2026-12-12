@@ -1,0 +1,58 @@
+[
+  {
+    "key": "classic",
+    "path": "/product/chortoq-classic/",
+    "image": "/assets/classic.png",
+    "title": "Chortoq Classic",
+    "description": "Природная минеральная вода",
+    "group": "water"
+  },
+  {
+    "key": "suv",
+    "path": "/product/chortoq-suv/",
+    "image": "/assets/product-suv.png",
+    "title": "Chortoq SUV",
+    "description": "Артезианская питьевая вода",
+    "group": "water"
+  },
+  {
+    "key": "premium",
+    "path": "/product/chortoq-premium/",
+    "image": "/assets/product-premium-1.png",
+    "title": "Chortoq Premium",
+    "description": "Вода в стекле для сервировки",
+    "group": "water"
+  },
+  {
+    "key": "mineral-flavoured",
+    "path": "/product/chortoq-classic-flavoured/",
+    "image": "/assets/chortoq-suv-glass-partner-1.png",
+    "title": "Минеральная со вкусом",
+    "description": "Лимон, лайм, мята и базилик",
+    "group": "water"
+  },
+  {
+    "key": "artesian-flavoured",
+    "path": "/product/chortoq-suv-flavoured/",
+    "image": "/assets/chortoq-vkusi.webp",
+    "title": "Артезианская со вкусом",
+    "description": "Фруктовые, ягодные и мятные варианты",
+    "group": "water"
+  },
+  {
+    "key": "coffee",
+    "path": "/product/chortoq-coffe/",
+    "image": "/assets/chortoq-coffe-cover.webp",
+    "title": "Chortoq Coffee",
+    "description": "Latte и Cappuccino",
+    "group": "drinks"
+  },
+  {
+    "key": "juice",
+    "path": "/product/chortoq-sok/",
+    "image": "/assets/chortoq-sok-poster.png",
+    "title": "Chortoq Сок",
+    "description": "Апельсин, яблоко, вишня и гранат",
+    "group": "drinks"
+  }
+]

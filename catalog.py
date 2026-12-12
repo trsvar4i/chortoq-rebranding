@@ -1,18 +1,14 @@
 from pathlib import Path
 import json
-import re
 from datetime import date
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / 'public'
-HOME = (ROOT / 'home.html').read_text()
-CATALOG = (ROOT / 'catalog.html').read_text()
+PORTFOLIO = json.loads((ROOT / 'lines.json').read_text())
 FORMATS = json.loads((ROOT / 'formats.json').read_text())
 OFFICES = json.loads((ROOT / 'offices.json').read_text())
-LINES = {}
-for key, path, image, title, desc in re.findall(
-        r'id="line-([^"]+)">\s*<a class="product-link" href="([^"]+)">.*?<img src="([^"]+)".*?<h3>(.*?)</h3><p>(.*?)</p>', CATALOG, re.S):
-    LINES[key] = (path, image, title, desc)
+LINES = {item['key']: (item['path'],item['image'],item['title'],item['description'])
+         for item in PORTFOLIO}
 
 FLAVOURS = {
     'mineral-flavoured': ['Лимон','Лайм','Мята','Базилик'],

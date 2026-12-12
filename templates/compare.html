@@ -1,0 +1,21 @@
+<section id="compare" class="shell water-compare" aria-labelledby="compare-title">
+  <div class="compare-heading">
+    <h2 id="compare-title">{{ t('Сравнить воду') }}</h2>
+    <form action="#compare" method="get">
+      <label>{{ t('Формат') }}
+        <select name="pack">{% for value,name in formats.items() %}<option value="{{ value }}"{% if value==selected %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+      </label>
+      <button class="cta">{{ t('Показать') }}</button>
+    </form>
+  </div>
+  {% for line in water %}
+  <div class="compare-row">
+    <div><h3>{{ t(line.title) }}</h3><p>{{ t(line.description) }}</p></div>
+    <div>
+      {% for sku, name in variants[line.key] %}
+      <a href="{{ line.path }}?sku={{ sku }}">{{ name }} <span aria-hidden="true">→</span></a>
+      {% else %}<p>{{ t('В этом формате нет в каталоге') }}</p>{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</section>

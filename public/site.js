@@ -212,6 +212,7 @@ if (document.querySelector('.filters, .inquiry') && window.fetch && window.Abort
       // Focus once below. Native autofocus is only needed on full-page submissions.
       next.querySelectorAll('[autofocus]').forEach(el => el.removeAttribute('autofocus'));
       document.querySelector('main .inner').replaceWith(next);
+      next.dispatchEvent(new Event('contentready',{bubbles:true}));
       const target = next.querySelector('[aria-invalid=true], [role=alert], [role=status], .filters + *');
       if (target) {
         if (target.tabIndex < 0) target.tabIndex = -1;

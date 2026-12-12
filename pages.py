@@ -5,9 +5,12 @@ from partners import presentation
 from html import escape as esc
 from urllib.parse import urlencode, quote
 from uuid import uuid4
-from catalog import (ROOT, CATALOG, HOME, LINES, VARIANTS, FORMATS, MARKETS, IMPORTERS,
+from catalog import (ROOT, PORTFOLIO, LINES, VARIANTS, FORMATS, MARKETS, IMPORTERS,
                      GOALS, OFFICES, PACKS, label, format_name, line_of, documents, sellers)
-import json
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from markupsafe import Markup
+
+TEMPLATES = Environment(loader=FileSystemLoader(ROOT / "templates"),autoescape=True,undefined=StrictUndefined)
 import re
 
 LANGS = ('ru','en','uz','kz')
@@ -55,11 +58,21 @@ def product_options(t,help_label):
 def navlinks(paths,t):
     return ''.join(link(p,t(PAGES[p]),'nav-link') for p in paths)
 
+def compare_water(pack,t):
+    water=[line for line in PORTFOLIO if line['key'] in ('classic','suv','premium')]
+    formats={fmt:format_name(fmt,t) for line in water for fmt in FORMATS[line['key']]}
+    selected=pack if pack in formats else 'glass-500'
+    variants={line['key']:[] for line in water}
+    for code,(key,fmt,taste) in VARIANTS.items():
+        if key in variants and fmt==selected:
+            name=formats[fmt]+(' · '+t(taste) if taste else '')
+            variants[key].append((code,name))
+    return TEMPLATES.get_template('compare.html').render(
+        t=t,water=water,formats=formats,selected=selected,variants=variants)
+
 def render(lang,path,q,fields=None,errors=None,receipt=None):
     def t(value):
         return WORDS[value][LANGS.index(lang)] if value in WORDS else value
-    def localize(markup):
-        return re.sub(r'>([^<>]+)<',lambda m:'>'+m[1].replace(m[1].strip(),t(m[1].strip()))+'<' if m[1].strip() else m[0],markup)
     t.lang=lang
     pref=PREFIX[lang]
     title=t(PAGES.get(path,'Страница не найдена'))
@@ -87,24 +100,19 @@ def render(lang,path,q,fields=None,errors=None,receipt=None):
     if path!='/':
         active='products' if path in PRODUCTS else 'quality' if section=='research' else 'partners' if section in ('export-import','request','vendors') else 'about' if section in ('production','sources','heritage-history') else section
         header=header.replace(f'class="nav-link" href="/{active}/"', f'class="nav-link" aria-current="{"page" if active==section else "location"}" href="/{active}/"')
-    cards=localize(CATALOG)
     if path=='/':
         details={}
         for key,fmt in [('classic','В зелёном стекле'),('suv','Стекло и ПЭТ'),('premium','Стеклянная бутылка')]:
             _,_,name,caption=LINES[key]
             desc={'classic':caption,'suv':'Артезианская вода с газом и без газа.','premium':'Вода в фигурном стекле для сервировки и особых случаев.'}[key]
             details[key]=dict(title=name,description=t(desc),label=t(caption),format=t(fmt))
-        body=localize(HOME).replace('{catalog}', '<div class="catalog-surface">'+cards+'<div class="shell all">'+link('/products/',t('Вся продукция')+' →')+'</div></div>')
-        body=body.replace('id="film"', 'id="film" data-details="'+esc(json.dumps(details,ensure_ascii=False))+'"')
-        body=body.replace('<div class="film-shade"',f'<button class="playback" hidden aria-label="{t("Пауза")}" data-play="{t("Воспроизвести")}" data-pause="{t("Пауза")}">Ⅱ</button><div class="film-shade"')
-        body=body.replace('href="/research/"','href="/quality/"')
-        body=body.replace('Линейка на первом экране',t('Продукция')).replace('Покупателям и партнёрам',t('Где купить')).replace('Упаковка Chortoq','Chortoq').replace('Ролик Chortoq','Chortoq').replace('Скульптура оленя на постаменте',t('История Чартака')).replace('Открыть ролик Chortoq','Chortoq')
+        body=TEMPLATES.get_template('home.html').render(t=t,lines=PORTFOLIO,listing=False,details=details)
     elif path=='/partners/':
         body=presentation(t,link,sku)
     elif path=='/products/':
-        body='<div class="catalog-surface listing">'+cards.replace('<h2 id="products-title">','<h1 id="products-title">').replace('</h2>','</h1>',1)+'</div>'
-        jump='<nav class="jump">'+link('#water',t('Вода')+' ↓','jump-link')+link('#drinks',t('Кофе и соки')+' ↓','jump-link')+'</nav>'
-        body=body.replace('<div class="product-grid">',jump+'<h2 class="visually-hidden">'+t('Вода')+'</h2><div id="water" class="product-grid">').replace('<div class="sub-intro">','<div class="sub-intro" id="drinks">')
+        cards=TEMPLATES.get_template('catalog.html').render(t=t,lines=PORTFOLIO,listing=True)
+        body='<div class="catalog-surface listing">'+cards+'</div>'
+        body+=compare_water(q.get('pack'),t)
         body+='<div class="shell actions">' +link('/where-to-buy/',t('Где купить'),'cta')+link('/partners/',t('Партнёрам'),'cta alt')+'</div>'
     else:
         trail=link('/',t('Главная'),'crumb')
@@ -114,16 +122,10 @@ def render(lang,path,q,fields=None,errors=None,receipt=None):
         body=f'<div class="shell inner" data-page="{esc(section)}"><nav class="trail">{trail} / {esc(title)}</nav>{inner}</div>'
     locale='kk' if lang=='kz' else lang
     alternatives=metadata(path,lang,title,t,body,PRODUCTS,PREFIX,PAGES)
-    inside='<link rel="stylesheet" href="/assets/interior.css">' if path!='/' else ''
-    if path=='/partners/':
-        inside+='<link rel="stylesheet" href="/assets/partners.css"><script defer src="/assets/partners.js"></script>'
-    markup=f'''<!doctype html><html lang="{locale}"><head><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b48">
-    <title>{esc(title)} · CHORTOQ</title>{alternatives}
-    <link rel="icon" href="/assets/logo-symbol.svg"><link rel="stylesheet" href="/style.css">
-    <link rel="stylesheet" href="/film.css"><link rel="stylesheet" href="/pages.css">{inside}
-    <script defer src="/site.js"></script>{'<script defer src="/film.js"></script>' if path=='/' else ''}</head>
-    <body>{scoped(header)}<main id="content">{scoped(body)}</main>{scoped(footer)}</body></html>'''
+    # Only existing HTML renderers return trusted markup. Template values autoescape.
+    markup=TEMPLATES.get_template('layout.html').render(locale=locale,title=title,path=path,
+        metadata=Markup(alternatives),header=Markup(scoped(header)),
+        body=Markup(scoped(body)),footer=Markup(scoped(footer)))
     return versioned(markup)
 
 def product(key,q,t):
@@ -215,56 +217,22 @@ def inquiry(q,t,fields,errors,receipt):
     values.update(fields)
     if values['country']==t('Другой рынок'):
         values['country']=''
-    def field(name,caption,kind='text',required=False):
-        return f'<label>{t(caption)}{" *" if required else ""}<input name="{name}" type="{kind}" value="{esc(values.get(name,""))}" maxlength="180" {"required" if required else ""}></label>'
-    def error(name):
-        return f'<span class="error" id="err-{name}">'+t(errors[name])+'</span>' if name in errors else ''
-    def row(name,control):
-        attrs=f'id="field-{name}" '
-        if name=='city':
-            attrs+='autocomplete="address-level2" '
-        elif name=='country':
-            attrs+='autocomplete="country-name" '
-        if name=='consent' and name not in errors:
-            attrs+='aria-describedby="consent-policy" '
-        if name in errors:
-            attrs+=f'aria-invalid="true" aria-describedby="err-{name}" '
-        control=re.sub(r'<(input|select|textarea) ',r'<\1 '+attrs,control,count=1)
-        return '<div>'+control+error(name)+'</div>'
-    labels=dict(city='Город или регион',email='Электронная почта',phone='Телефон',country='Страна',company='Организация',name='Имя',amount='Объём заказа',sku='Продукт',goal='Цель',note='Комментарий',consent='Обработка данных')
-    summary=''
-    if errors:
-        entries=''.join(f'<li><a href="#field-{k}">{t(labels[k])} — {t(v)}</a></li>' if k in labels else '<li>'+t(v)+'</li>' for k,v in errors.items())
-        summary=f'<div class="wide error-summary" tabindex="-1" role="alert" autofocus><strong>{t("Исправьте ошибки в форме")}</strong><ul>{entries}</ul></div>'
+    labels=dict(unit='Единица',city='Город или регион',email='Электронная почта',phone='Телефон',country='Страна',company='Организация',name='Имя',amount='Объём заказа',sku='Продукт',goal='Цель',note='Комментарий',consent='Обработка данных')
     issued,signature=cfg.stamp(values['token'])
     if 'signature' in fields:
         issued,signature=fields['issued'],fields['signature']
-    note=row('note',f'<label>{t("Комментарий")}<textarea name="note" rows="3" maxlength="1500">{esc(values.get("note",""))}</textarea></label>')
-    consent=row('consent',f'<label class="check"><input type="checkbox" name="consent" value="yes" required {"checked" if values.get("consent")=="yes" else ""}>{t("Согласен на обработку данных для ответа на заявку")} *</label>')
-    body=f'''<form class="inquiry" method="post" action="./" novalidate>
-      {summary}<input type="hidden" name="issued" value="{issued}"><input type="hidden" name="signature" value="{signature}">
-      <label hidden aria-hidden="true">Website<input name="website" autocomplete="off" tabindex="-1"></label>
-      <h2 class="wide">{t("Условия поставки")}</h2><input type="hidden" name="token" value="{esc(values['token'])}">
-      {row('goal',select('goal',t('Цель'),{k:t(v) for k,v in GOALS.items()},values['goal']))}
-      {row('sku',select('sku',t('Продукт'),product_options(t,t('Нужна помощь с выбором')),values['sku']))}
-      {row('country',field('country','Страна',required=True))}
-      {row('city',field('city','Город или регион',required=values['goal']!='export'))}
-      <h2 class="wide">{t("Контактные данные")}</h2>
-      {row('company',field('company','Организация',required=True))}
-      {row('name',field('name','Имя',required=True))}
-      <p class="wide">{t("Укажите телефон или почту. Для поставок внутри страны укажите регион.")}</p>
-      {row('email',field('email','Электронная почта','email'))}
-      {row('phone',field('phone','Телефон','tel'))}
-      <h2 class="wide">{t("Объём и комментарий")}</h2>
-      {row('amount',field('amount','Объём заказа','number'))}
-      {row('unit',select('unit',t('Единица'),{'':t('Выбрать'),'pieces':t('шт.'),'boxes':t('упак.'),'pallets':t('Палета')},values.get('unit','')))}
-      <label class="wide check"><input type="checkbox" name="unknown" {"checked" if values.get("unknown") else ""}>{t("Объём нужно уточнить")}</label>
-      <div class="wide">{note}</div>
-      {'' if cfg.LIVE else '<p class="wide">'+t("На этом стенде заявки сохраняются локально. Для обращения в компанию используйте контакты.")+'</p>'}
-      <div class="wide">{consent} <a id="consent-policy" href="/privacy/" target="_blank" rel="noopener">{t('Обработка данных')} ↗</a></div>
-      <div class="wide"><button class="cta">{t("Отправить заявку" if cfg.LIVE else "Сохранить заявку")}</button> {link('/feedback/',t('Контакты'))}</div>
-    </form>'''
-    return body
+    packs={key:{} for key in LINES}
+    for code,(line,pack,_) in VARIANTS.items():
+        counts=FORMATS[line][pack]
+        sizes={'boxes':counts[0]} if counts else {}
+        if len(counts)>1:
+            sizes['pallets']=counts[1]*(counts[0] if line=='coffee' else 1)
+        packs[code]=sizes
+    return TEMPLATES.get_template('inquiry.html').render(
+        t=t,labels=labels,errors=errors,values=values,live=cfg.LIVE,issued=issued,signature=signature,
+        goals={key:t(text) for key,text in GOALS.items()},lines=LINES,packs=packs,
+        products=product_options(t,t('Нужна помощь с выбором')),
+        units={'':t('Выбрать'),'pieces':t('шт.'),'boxes':t('упак.'),'pallets':t('Палета')})
 
 def content(path,q,t,title,fields,errors,receipt):
     sku=q.get('sku','')

@@ -1,0 +1,10 @@
+<!doctype html><html lang="{{ locale }}"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b48">
+    <title>{{ title }} · CHORTOQ</title>{{ metadata }}
+    <link rel="icon" href="/assets/logo-symbol.svg"><link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/film.css"><link rel="stylesheet" href="/pages.css">
+    {% if path != '/' %}<link rel="stylesheet" href="/assets/interior.css">{% endif %}
+    {% if path == '/partners/' %}<link rel="stylesheet" href="/assets/partners.css"><script defer src="/assets/partners.js"></script>{% endif %}
+    {% if path == '/request/' %}<link rel="stylesheet" href="/assets/order.css"><script defer src="/assets/order.js"></script>{% endif %}
+    <script defer src="/site.js"></script>{% if path == '/' %}<script defer src="/film.js"></script>{% endif %}</head>
+    <body>{{ header }}<main id="content">{{ body }}</main>{{ footer }}</body></html>

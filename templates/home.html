@@ -1,0 +1,93 @@
+    <section id="film" data-details="{{ details|tojson|forceescape }}" class="hero film" data-line="premium" aria-labelledby="hero-title">
+      <div class="film-frame">
+        <div class="shell hero-inner">
+          <div class="hero-copy">
+            <p class="origin-label"><span></span> {{ t('Чартак, Ферганская долина') }}</p>
+            <h1 id="hero-title">{{ t('Вода из') }}<br>{{ t('Чартака') }}<span>.</span></h1>
+            <div class="hero-description" id="hero-description" aria-live="polite">
+              <p id="hero-line-title">Chortoq Premium</p>
+              <p id="hero-line-text">{{ t('Вода в фигурном стекле для сервировки и особых случаев.') }}</p>
+            </div>
+            <div class="hero-actions">
+              <a class="button primary" id="hero-products" href="/products/#line-premium">{{ t('Выбрать воду') }} <span aria-hidden="true">↓</span></a>
+              <a class="button secondary" href="/partners/?sku=premium">{{ t('Партнёрам') }} <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="line-switch" aria-label="{{ t('Продукция') }}" role="group">
+              <a href="/product/chortoq-classic/" data-switch="classic">Classic</a>
+              <a href="/product/chortoq-suv/" data-switch="suv">SUV</a>
+              <a href="/product/chortoq-premium/" data-switch="premium" aria-current="true">Premium</a>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="hero-film">
+              <video class="film-video" preload="none" poster="/assets/chortoq-premium-opening.jpg"
+                width="1280" height="720" muted playsinline aria-label="Chortoq Premium">
+                <source src="/assets/chortoq-premium.mp4" type="video/mp4">
+                <a href="/assets/chortoq-premium.mp4">Chortoq Premium</a>
+              </video>
+              <button class="playback" hidden aria-label="{{ t('Пауза') }}" data-play="{{ t('Воспроизвести') }}" data-pause="{{ t('Пауза') }}">Ⅱ</button><div class="film-shade" aria-hidden="true"></div>
+            </div>
+            <div class="visual-label"><span></span><span id="visual-label">{{ t('Для сервировки') }}</span></div>
+            <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="scene scene-classic" data-scene="classic" hidden><img src="/assets/classic.webp" alt="Chortoq Classic" decoding="async" loading="lazy"></div><div class="scene scene-suv" data-scene="suv" hidden><img src="/assets/product-suv.webp" alt="Chortoq SUV" decoding="async" loading="lazy"></div><div class="scene scene-premium" data-scene="premium"><img src="/assets/product-premium-1.webp" alt="Chortoq Premium" decoding="async" loading="lazy"></div>
+            <div class="visual-bottom"><span id="visual-format">{{ t('Стеклянная бутылка') }}</span><a id="hero-buy" href="/where-to-buy/?sku=premium" data-buy="premium">{{ t('Где купить') }} <span aria-hidden="true">→</span></a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+<div class="catalog-surface">{% include 'catalog.html' %}<div class="shell all"><a class="text-link" href="/products/">{{ t('Вся продукция') }} →</a></div></div>    <section class="minerals" id="minerals" aria-labelledby="minerals-title">
+      <div class="mineral-stage">
+        <header>
+          <h2 id="minerals-title">{{ t('Минеральный состав') }}</h2>
+          <p>{{ t('Chortoq Classic · основные ионы') }}</p>
+        </header>
+        <div class="mineral-figure">
+          <div class="mineral-ripples" aria-hidden="true"></div>
+          <img class="mineral-bottle" src="/assets/classic.webp" alt="Chortoq Classic" loading="lazy">
+          <dl class="mineral-facts">
+            <div><dt>{{ t('Минерализация') }}</dt><dd>2,6–3,0 <small>{{ t('г/л') }}</small></dd></div>
+            <div><dt>{{ t('Уровень pH') }}</dt><dd>7,8</dd></div>
+            <div><dt>{{ t('Кальций') }}</dt><dd>Ca²⁺</dd></div>
+            <div><dt>{{ t('Магний') }}</dt><dd>Mg²⁺</dd></div>
+            <div><dt>{{ t('Натрий') }}</dt><dd>Na⁺</dd></div>
+            <div><dt>{{ t('Хлориды') }}</dt><dd>Cl⁻</dd></div>
+          </dl>
+        </div>
+        <a class="text-link" href="/product/chortoq-classic/">{{ t('Подробнее о Classic') }} <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="shell route-section" aria-label="{{ t('Где купить') }}">
+      <div class="route retail">
+        <h2>{{ t('Где купить') }}</h2>
+        <p>{{ t('Выберите город и формат упаковки.') }}</p>
+        <a class="text-link" href="/where-to-buy/" data-buy>{{ t('Найти продавца') }} <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="route partners" id="partners">
+        <h2>{{ t('Партнёрам') }}</h2>
+        <p>{{ t('Поставки для ресторанов, торговых сетей, опта и дистрибьюторов.') }}</p>
+        <a class="text-link" href="/partners/">{{ t('Партнёрам') }} <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="/export-import/">{{ t('Экспорт') }} <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <section id="source" class="source-section" aria-labelledby="source-title">
+      <div class="shell source-layout">
+        <div class="source-copy">
+          <div class="source-chapter">
+            <p class="source-location">{{ t('Наманганская область, Ферганская долина') }}</p>
+            <h2 id="source-title">{{ t('Из Чартака') }}</h2>
+            <p>{{ t('История CHORTOQ начинается с источника в Наманганской области.') }}</p>
+            <a class="text-link" href="/heritage-history/">{{ t('История Чартака') }} <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="source-chapter">
+            <h3>{{ t('От источника') }}<br>{{ t('до бутылки') }}</h3>
+            <p>{{ t('Как устроен розлив воды и где узнать больше о её составе.') }}</p>
+            <a class="text-link" href="/about/">{{ t('О производстве') }} <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="/quality/">{{ t('Качество и исследования') }} <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="source-image"><img src="/assets/heritage.jpg" alt="{{ t('История Чартака') }}" loading="lazy" decoding="async" width="1280" height="1280"></div>
+      </div>
+    </section>

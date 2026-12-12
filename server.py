@@ -102,7 +102,7 @@ def route(url):
     first=parts.path.split('/')[1]
     lang=first if first in LANGS[1:] else 'ru'
     path=parts.path[len(PREFIX[lang]):] or '/'
-    query={k:v[:100] for k,v in parse_qsl(parts.query,max_num_fields=50) if k in {'sku','city','market','goal','amount','unit'}}
+    query={k:v[:100] for k,v in parse_qsl(parts.query,max_num_fields=50) if k in {'sku','city','market','goal','amount','unit','pack'}}
     return lang,path,query
 
 def limited(ip,kind,cap):

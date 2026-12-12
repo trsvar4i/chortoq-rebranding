@@ -1,0 +1,18 @@
+{% macro group(kind) -%}
+{% for line in lines if line.group == kind %}<article class="product-card tint-{{ line.key }}" id="line-{{ line.key }}">
+      <a class="product-link" href="{{ line.path }}">
+        <div class="product-image">{% if line.image.endswith('.png') %}<picture><source type="image/webp" srcset="{{ line.image.replace('.png','.webp') }}">{% endif %}<img src="{{ line.image }}" alt="" loading="lazy" decoding="async">{% if line.image.endswith('.png') %}</picture>{% endif %}</div>
+        <div class="product-caption">
+          <div><h3>{{ t(line.title) }}</h3><p>{{ t(line.description) }}</p></div>
+          <span class="arrow-disc" aria-hidden="true">↗</span>
+        </div>
+      </a>
+    </article>{% endfor %}
+{%- endmacro %}
+{% set heading = 'h1' if listing else 'h2' %}
+    <section id="products" class="shell products" aria-labelledby="products-title">
+      <div class="section-intro"><{{ heading }} id="products-title">{{ t('Линейки CHORTOQ') }}</{{ heading }}><p>{{ t('Минеральная и артезианская вода, знакомые вкусы и стекло для сервировки.') }}</p></div>
+      {% if listing %}<nav class="jump"><a class="jump-link" href="#water">{{ t('Вода') }} ↓</a><a class="jump-link" href="#drinks">{{ t('Кофе и соки') }} ↓</a><a class="jump-link" href="#compare">{{ t('Сравнить воду') }} ↓</a></nav><h2 class="visually-hidden">{{ t('Вода') }}</h2>{% endif %}<div {% if listing %}id="water" {% endif %}class="product-grid">{{ group('water') }}</div>
+      <div class="sub-intro"{% if listing %} id="drinks"{% endif %}><h2>{{ t('Другие напитки') }}</h2></div>
+      <div class="product-grid other-grid">{{ group('drinks') }}</div>
+    </section>
